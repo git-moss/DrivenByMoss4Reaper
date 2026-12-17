@@ -197,6 +197,32 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     }
 
 
+    /** {@inheritDoc} */
+    @Override
+    public String getSelectedSlotChain ()
+    {
+        // Not supported
+        return "";
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void setSelectedSlotChain (final String slotChainName)
+    {
+        // Not supported
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isSelectedSlotChainEmpty ()
+    {
+        // Not supported
+        return true;
+    }
+
+
     /**
      * Refresh the parameter mapping.
      */

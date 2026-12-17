@@ -365,6 +365,14 @@ public class BrowserImpl extends AbstractBrowser
     }
 
 
+    /** {@inheritDoc} */
+    @Override
+    public void addDeviceToSelectedSlotChain (final ICursorDevice cursorDevice)
+    {
+        // Not supported
+    }
+
+
     private void browse (final BrowserContentType contentType, final int insertPos)
     {
         this.stopBrowsing (false);

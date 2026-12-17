@@ -20,9 +20,14 @@ import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontFormatException;
 import java.awt.Graphics;
+import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 
 
@@ -33,6 +38,10 @@ import java.nio.ByteBuffer;
  */
 public class BitmapImpl implements IBitmap
 {
+    /** The font used by Bitwig, use it for the same look on both platforms. */
+    private static final String FONT_RESOURCE = "/fonts/Lato-Regular.ttf";
+    private static final String FONT_FAMILY   = registerFont ();
+
     private final WindowManager windowManager;
     private final BufferedImage bufferedImage;
     private final ByteBuffer    imageBuffer;
@@ -117,7 +126,32 @@ public class BitmapImpl implements IBitmap
     {
         synchronized (this.bufferedImage)
         {
-            renderer.render (new GraphicsContextImpl (this.bufferedImage.createGraphics (), FontCache.SANS_SERIF, enableAntialias));
+            renderer.render (new GraphicsContextImpl (this.bufferedImage.createGraphics (), FONT_FAMILY, enableAntialias));
+        }
+    }
+
+
+    /**
+     * Register the font for drawing texts from the resources, so that it can be used by its family
+     * name.
+     *
+     * @return The family name of the font or sans-serif if it could not be loaded
+     */
+    private static String registerFont ()
+    {
+        try (final InputStream in = BitmapImpl.class.getResourceAsStream (FONT_RESOURCE))
+        {
+            if (in == null)
+                return FontCache.SANS_SERIF;
+            final Font font = Font.createFont (Font.TRUETYPE_FONT, in);
+            // Returns false if a font with the same name is already registered (e.g. installed
+            // on the system), which can then be used as well
+            GraphicsEnvironment.getLocalGraphicsEnvironment ().registerFont (font);
+            return font.getFamily ();
+        }
+        catch (final IOException | FontFormatException ex)
+        {
+            return FontCache.SANS_SERIF;
         }
     }
 
