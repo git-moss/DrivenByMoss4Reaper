@@ -31,7 +31,7 @@ import java.util.List;
  */
 public class ApplicationImpl extends BaseImpl implements IApplication
 {
-    private static final String [] PANEL_LAYOUTS = new String []
+    private static final String [] PANEL_LAYOUTS =
     {
         PANEL_LAYOUT_ARRANGE,
         PANEL_LAYOUT_MIX,

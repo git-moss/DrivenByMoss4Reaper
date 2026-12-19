@@ -8,6 +8,7 @@ import de.mossgrabers.framework.configuration.Configuration;
 import de.mossgrabers.framework.controller.IControlSurface;
 import de.mossgrabers.framework.controller.IControllerDefinition;
 import de.mossgrabers.framework.controller.IControllerSetup;
+import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.usb.UsbMatcher;
 import de.mossgrabers.framework.utils.OperatingSystem;
 import de.mossgrabers.framework.utils.TestCallback;
@@ -123,9 +124,9 @@ public abstract class AbstractControllerInstance<S extends IControlSurface<C>, C
 
     /** {@inheritDoc} */
     @Override
-    public IControllerSetup<?, ?> getControllerSetup ()
+    public IModel getModel ()
     {
-        return this.controllerSetup;
+        return this.controllerSetup == null ? null : this.controllerSetup.getModel ();
     }
 
 

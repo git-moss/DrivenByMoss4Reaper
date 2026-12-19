@@ -121,7 +121,7 @@ public class SessionViewSelectMode extends BaseMode<IItem>
         display.setCell (2, 6, "shows:");
         display.setCell (3, 5, " " + (modeManager.isActiveIgnoreTemporary (Modes.SESSION) ? Push1Display.SELECT_ARROW : "") + "Clips");
         display.setCell (3, 6, (modeManager.isActiveIgnoreTemporary (Modes.MARKERS) ? Push1Display.SELECT_ARROW : "") + "Markers");
-        display.setCell (3, 7, (!modeManager.isActiveIgnoreTemporary (Modes.SESSION, Modes.MARKERS) ? Push1Display.SELECT_ARROW : "") + "Off");
+        display.setCell (3, 7, (modeManager.isActiveIgnoreTemporary (Modes.SESSION, Modes.MARKERS) ? "" : Push1Display.SELECT_ARROW) + "Off");
     }
 
 
@@ -164,7 +164,7 @@ public class SessionViewSelectMode extends BaseMode<IItem>
             if (index == 6)
                 return modeManager.isActiveIgnoreTemporary (Modes.MARKERS) ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
             if (index == 7)
-                return !modeManager.isActiveIgnoreTemporary (Modes.SESSION, Modes.MARKERS) ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
+                return modeManager.isActiveIgnoreTemporary (Modes.SESSION, Modes.MARKERS) ? AbstractFeatureGroup.BUTTON_COLOR_ON : AbstractMode.BUTTON_COLOR_HI;
             return AbstractFeatureGroup.BUTTON_COLOR_OFF;
         }
 

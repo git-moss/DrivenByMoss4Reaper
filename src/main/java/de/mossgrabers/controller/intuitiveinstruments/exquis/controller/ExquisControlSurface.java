@@ -183,7 +183,7 @@ public class ExquisControlSurface extends AbstractControlSurface<ExquisConfigura
     public void setLED (final int ledID, final ColorEx color, final int fx)
     {
         final int [] intRGB127 = color.toIntRGB127 ();
-        final byte [] params = new byte []
+        final byte [] params =
         {
             (byte) ledID,
             (byte) intRGB127[0],
@@ -321,7 +321,7 @@ public class ExquisControlSurface extends AbstractControlSurface<ExquisConfigura
                 break;
 
             case CMD_SCALE_NUMBER:
-                final String scale = ExquisConfiguration.EXQUISE_SCALES[data[CMD_START_POS + 1]];
+                final String scale = ExquisConfiguration.EXQUISE_SCALES.get (data[CMD_START_POS + 1]);
                 this.configuration.setScale (scale);
                 this.host.showNotification ("Scale: " + scale);
                 break;

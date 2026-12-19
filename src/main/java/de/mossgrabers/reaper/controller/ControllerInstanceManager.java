@@ -5,7 +5,7 @@
 package de.mossgrabers.reaper.controller;
 
 import de.mossgrabers.framework.controller.IControllerDefinition;
-import de.mossgrabers.framework.controller.IControllerSetup;
+import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.data.ICursorDevice;
 import de.mossgrabers.reaper.communication.BackendExchange;
 import de.mossgrabers.reaper.controller.ableton.push.Push1ControllerInstance;
@@ -341,14 +341,14 @@ public class ControllerInstanceManager
         if (controllerInstance == null)
             return;
 
-        final IControllerSetup<?, ?> controllerSetup = controllerInstance.getControllerSetup ();
-        if (controllerSetup == null)
+        final IModel model = controllerInstance.getModel ();
+        if (model == null)
         {
             Functions.message ("The controller '" + controllerInstance.getDefinition ().toString () + "' is currently not running.");
             return;
         }
 
-        final ICursorDevice cursorDevice = controllerSetup.getModel ().getCursorDevice ();
+        final ICursorDevice cursorDevice = model.getCursorDevice ();
         if (!cursorDevice.doesExist ())
         {
             Functions.message ("Please select the device to edit on the controller: " + controllerInstance.getDefinition ().toString ());
@@ -424,10 +424,10 @@ public class ControllerInstanceManager
     {
         for (final IControllerInstance instance: this.instances)
         {
-            final IControllerSetup<?, ?> controllerSetup = instance.getControllerSetup ();
-            if (controllerSetup == null)
+            final IModel model = instance.getModel ();
+            if (model == null)
                 continue;
-            final ICursorDevice cursorDevice = controllerSetup.getModel ().getCursorDevice ();
+            final ICursorDevice cursorDevice = model.getCursorDevice ();
             if (cursorDevice.doesExist () && cursorDevice instanceof final CursorDeviceImpl deviceImpl)
                 deviceImpl.refreshParameterMapping ();
         }

@@ -5,7 +5,7 @@
 package de.mossgrabers.reaper.controller;
 
 import de.mossgrabers.framework.controller.IControllerDefinition;
-import de.mossgrabers.framework.controller.IControllerSetup;
+import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.reaper.framework.configuration.DocumentSettingsUI;
 import de.mossgrabers.reaper.framework.configuration.GlobalSettingsUI;
 
@@ -26,11 +26,11 @@ public interface IControllerInstance
 
 
     /**
-     * Get the controller setup.
+     * Get the DAW model of the controller.
      *
-     * @return The setup
+     * @return The model or null if the controller was not started yet
      */
-    IControllerSetup<?, ?> getControllerSetup ();
+    IModel getModel ();
 
 
     /**

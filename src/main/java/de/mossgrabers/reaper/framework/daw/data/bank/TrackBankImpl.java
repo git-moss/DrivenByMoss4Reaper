@@ -26,7 +26,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 
 /**
@@ -45,7 +44,8 @@ public class TrackBankImpl extends AbstractTrackBankImpl
     private final boolean            hasFullFlatTrackList;
 
     private boolean                  skipDisabledItems;
-    private final AtomicBoolean      isDirty       = new AtomicBoolean (false);
+    private final Object             dirtyLock     = new Object ();
+    private boolean                  isDirty       = false;
     private final Set<INoteObserver> noteObservers = new HashSet<> ();
     private final int []             noteCache     = new int [128];
 
@@ -371,9 +371,9 @@ public class TrackBankImpl extends AbstractTrackBankImpl
      */
     public void markDirty ()
     {
-        synchronized (this.isDirty)
+        synchronized (this.dirtyLock)
         {
-            this.isDirty.set (true);
+            this.isDirty = true;
         }
     }
 
@@ -420,7 +420,7 @@ public class TrackBankImpl extends AbstractTrackBankImpl
 
 
     /**
-     * Set if dea<yctivated tracks should be filtered (not displayed).
+     * Set if deactivated tracks should be filtered (not displayed).
      *
      * @param filterDeactivatedTracks True to filter
      */
@@ -435,9 +435,9 @@ public class TrackBankImpl extends AbstractTrackBankImpl
      */
     private void recalcTrackList ()
     {
-        synchronized (this.isDirty)
+        synchronized (this.dirtyLock)
         {
-            if (!this.isDirty.get ())
+            if (!this.isDirty)
                 return;
 
             synchronized (this.items)
@@ -448,7 +448,7 @@ public class TrackBankImpl extends AbstractTrackBankImpl
                     this.calcTreeTracks ();
             }
 
-            this.isDirty.set (false);
+            this.isDirty = false;
             this.firePageObserver ();
         }
     }

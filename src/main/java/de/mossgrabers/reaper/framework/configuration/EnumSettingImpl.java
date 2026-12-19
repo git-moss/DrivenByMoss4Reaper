@@ -43,7 +43,7 @@ public class EnumSettingImpl extends BaseValueSetting<JComboBox<String>, String>
         this.load (properties);
 
         this.field.setSelectedItem (this.value);
-        this.field.addItemListener (event -> SafeRunLater.execute (EnumSettingImpl.this.logModel, () -> this.set ((String) this.field.getSelectedItem ())));
+        this.field.addItemListener (event -> SafeRunLater.execute (this.logModel, () -> this.set ((String) this.field.getSelectedItem ())));
     }
 
 

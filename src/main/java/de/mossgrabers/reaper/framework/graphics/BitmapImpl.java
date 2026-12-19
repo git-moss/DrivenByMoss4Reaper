@@ -45,9 +45,9 @@ public class BitmapImpl implements IBitmap
     private final WindowManager windowManager;
     private final BufferedImage bufferedImage;
     private final ByteBuffer    imageBuffer;
-    private final Object        windowLock  = new Object ();
+    private final Object        windowLock    = new Object ();
     private BitmapWindow        window;
-    private String              windowTitle = "";
+    private String              windowTitle   = "";
 
 
     /**

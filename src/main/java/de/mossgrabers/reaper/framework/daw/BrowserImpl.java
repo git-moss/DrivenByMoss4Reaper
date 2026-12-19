@@ -55,7 +55,7 @@ import java.util.Map;
  */
 public class BrowserImpl extends AbstractBrowser
 {
-    private static final String [] CONTENT_TYPE_NAMES = new String []
+    private static final String [] CONTENT_TYPE_NAMES =
     {
         "Devices",
         "Presets"

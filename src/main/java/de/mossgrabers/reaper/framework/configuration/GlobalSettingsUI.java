@@ -146,7 +146,7 @@ public class GlobalSettingsUI extends AbstractSettingsUI
             midiInput.setRenderer (new MidiDeviceConverter ());
             midiInputs.add (midiInput);
             final int index = i;
-            midiInput.addItemListener (event -> SafeRunLater.execute (GlobalSettingsUI.this.logModel, () -> {
+            midiInput.addItemListener (event -> SafeRunLater.execute (this.logModel, () -> {
                 final MidiDevice selectedItem = midiInput.getSelectedItem ();
                 if (selectedItem != null)
                     this.selectedMidiInputs[index] = selectedItem;
@@ -170,7 +170,7 @@ public class GlobalSettingsUI extends AbstractSettingsUI
             midiOutput.setRenderer (new MidiDeviceConverter ());
             midiOutputs.add (midiOutput);
             final int index = i;
-            midiOutput.addActionListener (event -> SafeRunLater.execute (GlobalSettingsUI.this.logModel, () -> {
+            midiOutput.addActionListener (event -> SafeRunLater.execute (this.logModel, () -> {
                 final MidiDevice selectedItem = midiOutput.getSelectedItem ();
                 if (selectedItem != null)
                     this.selectedMidiOutputs[index] = midiOutput.getSelectedItem ();

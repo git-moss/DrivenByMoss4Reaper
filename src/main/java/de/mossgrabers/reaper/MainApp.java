@@ -255,7 +255,7 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
             // Delay the project settings quite a bit still everything is up...
             SwingUtilities.invokeLater (() -> {
 
-                final Timer timer = new Timer (2000, e -> MainApp.this.processInstanceSettings ());
+                final Timer timer = new Timer (2000, e -> this.processInstanceSettings ());
                 timer.setRepeats (false);
                 timer.start ();
 

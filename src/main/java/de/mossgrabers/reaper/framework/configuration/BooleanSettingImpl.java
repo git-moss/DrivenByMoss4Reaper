@@ -39,7 +39,7 @@ public class BooleanSettingImpl extends BaseValueSetting<JCheckBox, Boolean> imp
         this.initialValue = initialValue;
         this.load (properties);
 
-        this.field.addActionListener (event -> SafeRunLater.execute (BooleanSettingImpl.this.logModel, () -> this.set (BooleanSettingImpl.this.field.isSelected ())));
+        this.field.addActionListener (event -> SafeRunLater.execute (this.logModel, () -> this.set (this.field.isSelected ())));
     }
 
 
