@@ -63,7 +63,7 @@ public class DeviceCollection
         switch (type)
         {
             case TYPE_JS:
-                this.jsItems.add (item.startsWith ("\"") && item.endsWith ("\"") ? item.substring (1, item.length () - 2) : item);
+                this.jsItems.add (item.startsWith ("\"") && item.endsWith ("\"") ? item.substring (1, item.length () - 1) : item);
                 break;
 
             case TYPE_VST:
@@ -86,7 +86,7 @@ public class DeviceCollection
                         String notStr = notParts[i].trim ().toLowerCase (Locale.US);
                         final int length = notStr.length ();
                         if (length > 2 && notStr.charAt (0) == '(' && notStr.charAt (length - 1) == ')')
-                            notStr = notStr.substring (1, length - 2).trim ();
+                            notStr = notStr.substring (1, length - 1).trim ();
                         mustNotMatch.add (notStr);
                     }
                 }

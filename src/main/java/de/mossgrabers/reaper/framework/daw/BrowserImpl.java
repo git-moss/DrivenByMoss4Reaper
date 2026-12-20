@@ -583,7 +583,7 @@ public class BrowserImpl extends AbstractBrowser
         @Override
         public boolean doesExist ()
         {
-            final int resultIndex = this.getIndex ();
+            final int resultIndex = BrowserImpl.this.translateBankIndexToPageOfSelectedIndex (this.getIndex ());
             if (BrowserImpl.this.isPresetContentType ())
                 return resultIndex < BrowserImpl.this.presetModel.getSize ();
             return resultIndex < BrowserImpl.this.filteredDevices.size ();
@@ -594,10 +594,9 @@ public class BrowserImpl extends AbstractBrowser
         @Override
         public String getName ()
         {
-            final int index = this.getIndex ();
+            final int id = BrowserImpl.this.translateBankIndexToPageOfSelectedIndex (this.getIndex ());
             if (BrowserImpl.this.isPresetContentType ())
-                return index < BrowserImpl.this.presetModel.getSize () ? BrowserImpl.this.presetModel.get (index) : "";
-            final int id = BrowserImpl.this.translateBankIndexToPageOfSelectedIndex (index);
+                return id < BrowserImpl.this.presetModel.getSize () ? BrowserImpl.this.presetModel.get (id) : "";
             return id < BrowserImpl.this.filteredDevices.size () ? BrowserImpl.this.filteredDevices.get (id).getDisplayName () : "";
         }
 
@@ -661,11 +660,15 @@ public class BrowserImpl extends AbstractBrowser
      */
     public void setPresetsFile (final String filename)
     {
-        if (filename == null)
-            return;
-
         synchronized (this.parsePresetFileLock)
         {
+            // Remove the presets of the previous device
+            this.presetModel.clear ();
+            this.presetModel.update ();
+
+            if (filename == null)
+                return;
+
             PresetFileCacheItem presetFileCacheItem;
 
             try
@@ -695,7 +698,6 @@ public class BrowserImpl extends AbstractBrowser
                 throw new FrameworkException ("Could not load file: " + filename, ex);
             }
 
-            this.presetModel.clear ();
             this.presetModel.addAll (Arrays.asList (presetFileCacheItem.presets));
             this.presetModel.update ();
 

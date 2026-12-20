@@ -27,6 +27,7 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     private boolean                 isWindowOpen;
     private boolean                 isExpanded;
     private final ParameterBankImpl parameterBank;
+    private final Processor         processor;
     private final ILayerBank        layerBank;
     private final IDrumPadBank      drumPadBank;
     private final IParameterList    parameterList;
@@ -65,6 +66,8 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     public SpecificDeviceImpl (final DataSetupEx dataSetup, final Processor processor, final int numSends, final int numParams, final int numListParams, final int numDevicesInBank, final int numDeviceLayers, final int numDrumPadLayers)
     {
         super (dataSetup, -1);
+
+        this.processor = processor;
 
         final int checkedNumParams = numParams >= 0 ? numParams : 8;
         final int checkedNumDeviceLayers = numDeviceLayers >= 0 ? numDeviceLayers : 8;
@@ -231,9 +234,20 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
 
     /** {@inheritDoc} */
     @Override
+    public void toggleEnabledState ()
+    {
+        if (this.processor == Processor.DEVICE)
+            super.toggleEnabledState ();
+        else
+            this.sender.processBooleanArg (this.processor, "bypass", this.isEnabled ());
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
     public void toggleWindowOpen ()
     {
-        this.sender.processBooleanArg (Processor.DEVICE, "window", !this.isWindowOpen);
+        this.sender.processBooleanArg (this.processor, "window", !this.isWindowOpen);
     }
 
 
@@ -242,7 +256,7 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     public void toggleExpanded ()
     {
         this.isExpanded = !this.isExpanded;
-        this.sender.processBooleanArg (Processor.DEVICE, "expand", this.isExpanded);
+        this.sender.processBooleanArg (this.processor, "expand", this.isExpanded);
     }
 
 

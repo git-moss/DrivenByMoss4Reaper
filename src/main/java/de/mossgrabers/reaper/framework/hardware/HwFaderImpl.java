@@ -145,8 +145,8 @@ public class HwFaderImpl extends AbstractHwAbsoluteControl implements IHwFader
                     else if (this.pitchbendCommand != null)
                     {
                         this.currentValue = (int) Math.max (0, Math.round (value * 16383.0));
-                        final int data1 = (int) Math.min (127, Math.round (this.currentValue % 128.0));
-                        final int data2 = (int) Math.min (127, Math.round (this.currentValue / 128.0));
+                        final int data1 = this.currentValue % 128;
+                        final int data2 = this.currentValue / 128;
                         this.pitchbendCommand.onPitchbend (data1, data2);
                     }
                     return;
@@ -160,8 +160,8 @@ public class HwFaderImpl extends AbstractHwAbsoluteControl implements IHwFader
                 else if (this.type == BindType.PITCHBEND)
                 {
                     this.currentValue = (int) Math.max (0, Math.round (value * 16383.0));
-                    final int data1 = (int) Math.min (127, Math.round (this.currentValue % 128.0));
-                    final int data2 = (int) Math.min (127, Math.round (this.currentValue / 128.0));
+                    final int data1 = this.currentValue % 128;
+                    final int data2 = this.currentValue / 128;
                     this.inputImpl.handleMidiMessage (new ShortMessage (0xE0, this.channel, data1, data2));
                 }
             }

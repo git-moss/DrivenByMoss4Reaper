@@ -21,6 +21,8 @@ public enum Processor
     MASTER,
     /** The device. */
     DEVICE,
+    /** The first instrument device. */
+    PRIMARY,
     /** The EQ device. */
     EQ,
     /** The browser. */

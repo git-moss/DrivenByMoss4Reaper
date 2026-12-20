@@ -212,7 +212,9 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
      */
     public void addDevice (final String name, final String identifier)
     {
-        DeviceManager.get ().addDeviceInfo (name, identifier);
+        // The devices are already known if the control surface gets re-created
+        if (!this.isFullyInitialised ())
+            DeviceManager.get ().addDeviceInfo (name, identifier);
     }
 
 
@@ -225,11 +227,11 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
         {
             MidiAccessImpl.init (this);
 
-            DeviceManager.get ().applyDeviceInfo (this.iniFiles, this.logModel);
-
             // Prevent double startup
             if (this.animationTimer != null)
                 return;
+
+            DeviceManager.get ().applyDeviceInfo (this.iniFiles, this.logModel);
 
             this.animationTimer = new Timer (DEVICE_UPDATE_RATE, event -> {
                 try
@@ -689,6 +691,12 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
      */
     public void setDefaultDocumentSettings ()
     {
+        // Remove not yet applied settings of a previously loaded project
+        synchronized (this.instanceSettings)
+        {
+            this.instanceSettings.clear ();
+        }
+
         for (final IControllerInstance instance: this.instanceManager.getInstances ())
             instance.getDocumentSettingsUI ().getSettings ().forEach (IfxSetting::reset);
     }
@@ -733,7 +741,8 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Get the formatted document settings formatted to be stored in the Reaper extension data
+     * Set the formatted document settings which were stored in the Reaper extension data. Called
+     * once for each line, which contains the settings of one controller.
      *
      * @param data The formatted document settings
      */
@@ -744,7 +753,6 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
         synchronized (this.instanceSettings)
         {
-            this.instanceSettings.clear ();
             while (matcher.find ())
             {
                 if (matcher.groupCount () != 2)

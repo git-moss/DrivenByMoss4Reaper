@@ -40,6 +40,9 @@ public class DeviceManager
     private static final String                       TAG_SYNTH                   = "Synth";
     private static final String                       TAG_TOOLS                   = "Tools";
 
+    /** Replacement for commas in the names of mapped parameters. */
+    public static final String                        ESCAPED_COMMA               = "%2C";
+
     private static final DeviceManager                INSTANCE                    = new DeviceManager ();
 
     private static final String                       SECTION_FOLDERS             = "Folders";
@@ -469,7 +472,10 @@ public class DeviceManager
                     final String deviceName = device.name ();
                     final String category = findCategory (deviceName);
                     if (category != null)
+                    {
                         device.addCategory (category);
+                        this.categories.add (category);
+                    }
                 }
                 else if (device.hasCategory ("MIDI"))
                     device.setType (DeviceType.MIDI_EFFECT);
@@ -487,7 +493,7 @@ public class DeviceManager
             }
 
             this.categories.remove ("Utility");
-            this.categories.remove (TAG_PITCH);
+            this.categories.remove ("Pitch Shift");
 
             // Finally sort the devices by their display name
             this.devices.sort ((d1, d2) -> d1.getDisplayName ().compareToIgnoreCase (d2.getDisplayName ()));
@@ -693,10 +699,18 @@ public class DeviceManager
                 final String [] parts = params.split (",");
                 // There is an incorrect parsing if there is an empty name which results in an
                 // uneven number of parameters
-                final int length = parts.length / 2 * 2;
                 final List<ParameterMapPageParameter> parameters = page.getParameters ();
-                for (int p = 0; p < length; p += 2)
-                    parameters.get (p / 2).assign (Integer.parseInt (parts[p]), parts[p + 1]);
+                final int length = Math.min (parts.length / 2, parameters.size ()) * 2;
+                try
+                {
+                    for (int p = 0; p < length; p += 2)
+                        parameters.get (p / 2).assign (Integer.parseInt (parts[p]), parts[p + 1].replace (ESCAPED_COMMA, ","));
+                }
+                catch (final NumberFormatException ex)
+                {
+                    // Stored by an older version which did not escape commas in names, ignore the
+                    // remaining parameters of the page
+                }
 
                 pages.add (page);
 

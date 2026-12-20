@@ -232,13 +232,13 @@ public class SlotImpl extends ItemImpl implements ISlot
 
     private void sendTrackClipOSC (final String command)
     {
-        this.sendOSC (this.track.getIndex () + "/clip/" + this.getPosition () + "/" + command);
+        this.sendOSC (this.track.getPosition () + "/clip/" + this.getPosition () + "/" + command);
     }
 
 
     private void sendTrackClipOSC (final String command, final String value)
     {
-        this.sendOSC (this.track.getIndex () + "/clip/" + this.getPosition () + "/" + command, value);
+        this.sendOSC (this.track.getPosition () + "/clip/" + this.getPosition () + "/" + command, value);
     }
 
 

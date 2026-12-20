@@ -48,7 +48,7 @@ public class DeviceImpl extends ItemImpl implements IDevice
     @Override
     public void toggleEnabledState ()
     {
-        this.sendOSC (this.getIndex () + 1 + "/bypass", this.isEnabled);
+        this.sendOSC (this.getDeviceNumber () + "/bypass", this.isEnabled);
     }
 
 
@@ -111,7 +111,19 @@ public class DeviceImpl extends ItemImpl implements IDevice
 
     protected void sendDeviceOSC (final String command)
     {
-        this.sendOSC (this.getIndex () + 1 + "/" + command);
+        this.sendOSC (this.getDeviceNumber () + "/" + command);
+    }
+
+
+    /**
+     * Get the number of the device on the track, which is independent of the current bank page.
+     *
+     * @return The number, the first device is 1. 0 if the position of the device is not known (e.g.
+     *         EQ and drum device)
+     */
+    private int getDeviceNumber ()
+    {
+        return this.getIndex () < 0 ? 0 : this.getPosition () + 1;
     }
 
 

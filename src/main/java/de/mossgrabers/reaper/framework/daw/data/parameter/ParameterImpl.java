@@ -81,7 +81,7 @@ public class ParameterImpl extends ItemImpl implements IParameterEx
     {
         final String displayedValue = this.getDisplayedValue ();
         final int length = displayedValue.length ();
-        return length > limit ? displayedValue.substring (0, length) : displayedValue;
+        return length > limit ? displayedValue.substring (0, limit) : displayedValue;
     }
 
 

@@ -397,7 +397,7 @@ public class ControllerInstanceManager
                     String paramName = parameter.getName ();
                     if (paramName == null || paramName.isBlank ())
                         paramName = "Not assigned";
-                    sb.append (paramName);
+                    sb.append (paramName.replace (",", DeviceManager.ESCAPED_COMMA));
                 }
                 iniParamMaps.set (name, "page" + i, page.getName ());
                 iniParamMaps.set (name, "params" + i, sb.toString ());
@@ -482,7 +482,7 @@ public class ControllerInstanceManager
             }
             for (final MidiDevice output: settings.getSelectedMidiOutputs ())
             {
-                if (inputDevices.contains (output))
+                if (outputDevices.contains (output))
                     return true;
             }
         }

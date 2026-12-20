@@ -19,6 +19,7 @@ import de.mossgrabers.framework.daw.data.bank.ISlotBank;
 import de.mossgrabers.framework.parameter.IFocusedParameter;
 import de.mossgrabers.framework.scale.Scales;
 import de.mossgrabers.framework.utils.FrameworkException;
+import de.mossgrabers.reaper.communication.Processor;
 import de.mossgrabers.reaper.framework.IniFiles;
 import de.mossgrabers.reaper.framework.daw.data.CursorDeviceImpl;
 import de.mossgrabers.reaper.framework.daw.data.CursorLayerImpl;
@@ -130,7 +131,7 @@ public class ModelImpl extends AbstractModel
                 case FIRST_INSTRUMENT, NI_KOMPLETE:
                     if (firstInstrumentDevice == null)
                     {
-                        firstInstrumentDevice = new CursorDeviceImpl (dataSetup, numSends, numParams, 0, numDevicesInBank, numDeviceLayers, numDrumPadLayers);
+                        firstInstrumentDevice = new CursorDeviceImpl (dataSetup, Processor.PRIMARY, numSends, numParams, 0, numDevicesInBank, numDeviceLayers, numDrumPadLayers);
                         this.specificDevices.put (DeviceID.FIRST_INSTRUMENT, firstInstrumentDevice);
                     }
                     if (deviceID == DeviceID.NI_KOMPLETE)
@@ -195,8 +196,8 @@ public class ModelImpl extends AbstractModel
     @Override
     public void createNoteClip (final ITrack track, final ISlot slot, final int lengthInBeats, final boolean overdub)
     {
+        // The new clip is already selected by the backend
         track.createClip (slot.getIndex (), lengthInBeats);
-        slot.select ();
         if (overdub)
             this.transport.startRecording ();
     }
@@ -403,7 +404,7 @@ public class ModelImpl extends AbstractModel
                 slot.setPosition (i);
                 slot.setSelected (isSelected);
                 slot.setMuted (isMuted);
-                slot.setName (name);
+                slot.setInternalName (name);
                 if (color.isPresent ())
                     slot.setColor (new ColorEx (color.get ()));
                 slot.setExists (true);
@@ -412,7 +413,7 @@ public class ModelImpl extends AbstractModel
         }
 
         // Set all scene banks to the same size
-        final int size = tb.getItemCount ();
+        final int size = tb.getUnpagedItemCount ();
         for (int i = 0; i < size; i++)
         {
             final TrackImpl track = tb.getUnpagedItem (i);
@@ -424,6 +425,7 @@ public class ModelImpl extends AbstractModel
             for (int slotIndex = itemCount; slotIndex < maxSlotCount; slotIndex++)
             {
                 final SlotImpl slot = slotBank.getUnpagedItem (slotIndex);
+                slot.setPosition (slotIndex);
                 slot.setExists (true);
                 slot.setHasContent (false);
             }

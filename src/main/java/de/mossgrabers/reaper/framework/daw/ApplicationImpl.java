@@ -58,7 +58,7 @@ public class ApplicationImpl extends BaseImpl implements IApplication
         super (dataSetup);
 
         this.horizontalZoomParameter = new ZoomParameter (this.valueChanger, this, true);
-        this.verticalZoomParameter = new ZoomParameter (this.valueChanger, this, true);
+        this.verticalZoomParameter = new ZoomParameter (this.valueChanger, this, false);
     }
 
 
@@ -142,7 +142,7 @@ public class ApplicationImpl extends BaseImpl implements IApplication
 
     private void setPanelLayout (final int index)
     {
-        this.windowLayout = index % 4;
+        this.windowLayout = Math.floorMod (index, 4);
         this.panelLayout = PANEL_LAYOUTS[this.windowLayout];
         this.sender.invokeAction (Actions.LOAD_WINDOW_SET_1 + this.windowLayout);
     }

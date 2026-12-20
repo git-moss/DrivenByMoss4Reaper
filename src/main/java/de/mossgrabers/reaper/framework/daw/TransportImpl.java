@@ -687,7 +687,8 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public double getLoopEnd ()
     {
-        return this.loopStart + this.loopLength;
+        // Contains the end of the loop, see setLoopLengthValue
+        return this.loopLength;
     }
 
 
@@ -870,7 +871,7 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public boolean isPunchInEnabled ()
     {
-        return this.punchMode != PUNCH_OFF;
+        return this.punchMode == PUNCH_LOOP;
     }
 
 
@@ -903,7 +904,7 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public boolean isPunchOutEnabled ()
     {
-        return this.punchMode != PUNCH_OFF;
+        return this.punchMode == PUNCH_ITEMS;
     }
 
 
@@ -1057,9 +1058,9 @@ public class TransportImpl extends BaseImpl implements ITransport
 
     /** {@inheritDoc} */
     @Override
-    public int getQuartersPerMeasure ()
+    public double getQuartersPerMeasure ()
     {
-        return 4 * this.getNumerator () / this.getDenominator ();
+        return 4.0 * this.getNumerator () / this.getDenominator ();
     }
 
 
@@ -1261,6 +1262,7 @@ public class TransportImpl extends BaseImpl implements ITransport
             if (inverseContentPerPixel < entry.getKey ().doubleValue ())
                 return entry.getValue ().doubleValue ();
         }
-        return 800000.0;
+        // Use the finest resolution if zoomed in even further
+        return 1.0 / 65536;
     }
 }

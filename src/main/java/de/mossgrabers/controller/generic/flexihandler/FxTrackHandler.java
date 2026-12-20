@@ -264,14 +264,14 @@ public class FxTrackHandler extends AbstractHandler
 
         switch (command)
         {
-            case TRACK_SELECT_PREVIOUS_BANK_PAGE:
+            case FX_TRACK_SELECT_PREVIOUS_BANK_PAGE:
                 return toMidiValue (effectTrackBank.canScrollPageBackwards ());
-            case TRACK_SELECT_NEXT_BANK_PAGE:
+            case FX_TRACK_SELECT_NEXT_BANK_PAGE:
                 return toMidiValue (effectTrackBank.canScrollPageForwards ());
 
-            case TRACK_SELECT_PREVIOUS_TRACK, TRACK_SCROLL_BANK_PAGE_BY_1_LEFT:
+            case FX_TRACK_SELECT_PREVIOUS_TRACK, FX_TRACK_SCROLL_BANK_PAGE_BY_1_LEFT:
                 return toMidiValue (effectTrackBank.canScrollBackwards ());
-            case TRACK_SELECT_NEXT_TRACK, TRACK_SCROLL_BANK_PAGE_BY_1_RIGHT:
+            case FX_TRACK_SELECT_NEXT_TRACK, FX_TRACK_SCROLL_BANK_PAGE_BY_1_RIGHT:
                 return toMidiValue (effectTrackBank.canScrollForwards ());
 
             case FX_TRACK_1_SELECT, FX_TRACK_2_SELECT, FX_TRACK_3_SELECT, FX_TRACK_4_SELECT, FX_TRACK_5_SELECT, FX_TRACK_6_SELECT, FX_TRACK_7_SELECT, FX_TRACK_8_SELECT:
@@ -370,12 +370,12 @@ public class FxTrackHandler extends AbstractHandler
                     this.scrollTrackRight (false);
                 break;
 
-            case TRACK_SCROLL_BANK_PAGE_BY_1_LEFT:
+            case FX_TRACK_SCROLL_BANK_PAGE_BY_1_LEFT:
                 if (isButtonPressed)
                     effectTrackBank.scrollBackwards ();
                 break;
 
-            case TRACK_SCROLL_BANK_PAGE_BY_1_RIGHT:
+            case FX_TRACK_SCROLL_BANK_PAGE_BY_1_RIGHT:
                 if (isButtonPressed)
                     effectTrackBank.scrollForwards ();
                 break;
@@ -401,7 +401,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1-8: Set Active
             case FX_TRACK_1_SET_ACTIVE, FX_TRACK_2_SET_ACTIVE, FX_TRACK_3_SET_ACTIVE, FX_TRACK_4_SET_ACTIVE, FX_TRACK_5_SET_ACTIVE, FX_TRACK_6_SET_ACTIVE, FX_TRACK_7_SET_ACTIVE, FX_TRACK_8_SET_ACTIVE:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_ACTIVE.ordinal ()).setIsActivated (value.isPositive ());
                 break;
 
@@ -422,7 +422,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1-8: Set Mute
             case FX_TRACK_1_SET_MUTE, FX_TRACK_2_SET_MUTE, FX_TRACK_3_SET_MUTE, FX_TRACK_4_SET_MUTE, FX_TRACK_5_SET_MUTE, FX_TRACK_6_SET_MUTE, FX_TRACK_7_SET_MUTE, FX_TRACK_8_SET_MUTE:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_MUTE.ordinal ()).setMute (value.isPositive ());
                 break;
 
@@ -433,7 +433,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1-8: Set Solo
             case FX_TRACK_1_SET_SOLO, FX_TRACK_2_SET_SOLO, FX_TRACK_3_SET_SOLO, FX_TRACK_4_SET_SOLO, FX_TRACK_5_SET_SOLO, FX_TRACK_6_SET_SOLO, FX_TRACK_7_SET_SOLO, FX_TRACK_8_SET_SOLO:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_SOLO.ordinal ()).setSolo (value.isPositive ());
                 break;
 
@@ -444,7 +444,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1-8: Set Arm
             case FX_TRACK_1_SET_ARM, FX_TRACK_2_SET_ARM, FX_TRACK_3_SET_ARM, FX_TRACK_4_SET_ARM, FX_TRACK_5_SET_ARM, FX_TRACK_6_SET_ARM, FX_TRACK_7_SET_ARM, FX_TRACK_8_SET_ARM:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_ARM.ordinal ()).setRecArm (value.isPositive ());
                 break;
 
@@ -455,7 +455,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1-8: Set Monitor
             case FX_TRACK_1_SET_MONITOR, FX_TRACK_2_SET_MONITOR, FX_TRACK_3_SET_MONITOR, FX_TRACK_4_SET_MONITOR, FX_TRACK_5_SET_MONITOR, FX_TRACK_6_SET_MONITOR, FX_TRACK_7_SET_MONITOR, FX_TRACK_8_SET_MONITOR:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_MONITOR.ordinal ()).setMonitor (value.isPositive ());
                 break;
 
@@ -466,7 +466,7 @@ public class FxTrackHandler extends AbstractHandler
                 break;
             // Track 1: Set Auto Monitor
             case FX_TRACK_1_SET_AUTO_MONITOR, FX_TRACK_2_SET_AUTO_MONITOR, FX_TRACK_3_SET_AUTO_MONITOR, FX_TRACK_4_SET_AUTO_MONITOR, FX_TRACK_5_SET_AUTO_MONITOR, FX_TRACK_6_SET_AUTO_MONITOR, FX_TRACK_7_SET_AUTO_MONITOR, FX_TRACK_8_SET_AUTO_MONITOR:
-                if (isButtonPressed)
+                if (isAbsolute (knobMode))
                     effectTrackBank.getItem (command.ordinal () - FlexiCommand.FX_TRACK_1_SET_AUTO_MONITOR.ordinal ()).setAutoMonitor (value.isPositive ());
                 break;
 

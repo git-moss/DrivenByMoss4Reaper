@@ -31,6 +31,7 @@ import de.mossgrabers.reaper.ui.utils.SafeRunLater;
 
 import javax.sound.midi.MidiDevice;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 import java.io.File;
 import java.io.FileReader;
@@ -223,6 +224,11 @@ public abstract class AbstractControllerInstance<S extends IControlSurface<C>, C
             this.logModel.info ("Closing MIDI connections...");
             if (this.setupFactory != null)
                 this.setupFactory.cleanup ();
+
+            // Close the simulator windows since they are connected to the stopped surfaces
+            final List<JFrame> frames = new ArrayList<> (this.simulators);
+            this.simulators.clear ();
+            SwingUtilities.invokeLater (() -> frames.forEach (JFrame::dispose));
 
             this.isRunning = false;
         }

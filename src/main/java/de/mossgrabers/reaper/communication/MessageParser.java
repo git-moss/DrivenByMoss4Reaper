@@ -30,6 +30,7 @@ import de.mossgrabers.reaper.framework.daw.Note;
 import de.mossgrabers.reaper.framework.daw.ProjectImpl;
 import de.mossgrabers.reaper.framework.daw.TransportImpl;
 import de.mossgrabers.reaper.framework.daw.data.CursorDeviceImpl;
+import de.mossgrabers.reaper.framework.daw.data.CursorTrackImpl;
 import de.mossgrabers.reaper.framework.daw.data.DeviceImpl;
 import de.mossgrabers.reaper.framework.daw.data.EqualizerDeviceImpl;
 import de.mossgrabers.reaper.framework.daw.data.MarkerImpl;
@@ -400,6 +401,8 @@ public class MessageParser
                     case "length":
                         if (parts.isEmpty ())
                             this.transport.setLoopLengthValue (Double.parseDouble (value));
+                        else if ("str".equals (parts.poll ()))
+                            this.transport.setLoopLengthText (value);
                         else
                             this.transport.setLoopLengthBeatText (value);
                         break;
@@ -474,7 +477,7 @@ public class MessageParser
                     if (paramNo == 0)
                     {
                         final IParameter crossfaderParam = masterTrack.getCrossfaderParameter ();
-                        final IParameter param = parameterBank.getItem (paramNo);
+                        final IParameter param = parameterBank.getUnpagedItem (paramNo);
                         if (crossfaderParam instanceof final ParameterImpl destParam && param instanceof final ParameterImpl sourceParam)
                             sourceParam.copyValues (destParam);
                     }
@@ -790,12 +793,13 @@ public class MessageParser
             return;
         }
 
-        final Optional<ITrack> selectedTrack = this.model.getTrackBank ().getSelectedItem ();
-        if (selectedTrack.isEmpty ())
+        // The backend sends the parameters of the pinned track, if there is one
+        final ITrack track = ((CursorTrackImpl) this.model.getCursorTrack ()).getPinnedOrSelectedTrack ();
+        if (track == null)
             return;
 
         final String cmd = parts.poll ();
-        final ParameterBankImpl parameterBank = (ParameterBankImpl) ((TrackImpl) selectedTrack.get ()).getParameterBank ();
+        final ParameterBankImpl parameterBank = (ParameterBankImpl) ((TrackImpl) track).getParameterBank ();
         if (parameterBank == null)
             return;
         try

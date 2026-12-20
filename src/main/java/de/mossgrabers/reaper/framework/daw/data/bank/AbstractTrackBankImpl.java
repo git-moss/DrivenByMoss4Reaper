@@ -19,6 +19,7 @@ import de.mossgrabers.reaper.framework.daw.ApplicationImpl;
 import de.mossgrabers.reaper.framework.daw.DataSetupEx;
 import de.mossgrabers.reaper.framework.daw.data.TrackImpl;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -91,7 +92,7 @@ public abstract class AbstractTrackBankImpl extends AbstractPagedBankImpl<TrackI
             return;
 
         final boolean state = !this.items.get (0).isRecArm ();
-        for (final ITrack track: this.items)
+        for (final ITrack track: this.getExistingTracks ())
             track.setRecArm (state);
     }
 
@@ -231,13 +232,39 @@ public abstract class AbstractTrackBankImpl extends AbstractPagedBankImpl<TrackI
 
 
     /**
+     * Get the number of all tracks independent of folders or filters.
+     *
+     * @return The number of tracks
+     */
+    public int getUnpagedItemCount ()
+    {
+        return this.itemCount;
+    }
+
+
+    /**
+     * Get all tracks which currently exist. The list of items might contain additional (deleted)
+     * tracks.
+     *
+     * @return The tracks
+     */
+    private List<ITrack> getExistingTracks ()
+    {
+        synchronized (this.items)
+        {
+            return new ArrayList<> (this.items.subList (0, Math.min (this.itemCount, this.items.size ())));
+        }
+    }
+
+
+    /**
      * Check if any of the tracks is soloed.
      *
      * @return True if there is at least one soloed track
      */
     public boolean hasSolo ()
     {
-        for (final ITrack element: this.items)
+        for (final ITrack element: this.getExistingTracks ())
         {
             if (element.isSolo ())
                 return true;
@@ -253,7 +280,7 @@ public abstract class AbstractTrackBankImpl extends AbstractPagedBankImpl<TrackI
      */
     public boolean hasMute ()
     {
-        for (final ITrack element: this.items)
+        for (final ITrack element: this.getExistingTracks ())
         {
             if (element.isMute ())
                 return true;
@@ -267,7 +294,7 @@ public abstract class AbstractTrackBankImpl extends AbstractPagedBankImpl<TrackI
      */
     public void clearSolo ()
     {
-        for (final ITrack element: this.items)
+        for (final ITrack element: this.getExistingTracks ())
             element.setSolo (false);
     }
 
@@ -277,7 +304,7 @@ public abstract class AbstractTrackBankImpl extends AbstractPagedBankImpl<TrackI
      */
     public void clearMute ()
     {
-        for (final ITrack element: this.items)
+        for (final ITrack element: this.getExistingTracks ())
             element.setMute (false);
     }
 

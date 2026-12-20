@@ -65,7 +65,7 @@ public class NoteInputImpl extends AbstractNoteInput
                 if (filter.length () != 6)
                     throw new IllegalArgumentException ("Filter must be 6 characters long!");
 
-                final String status = filter.substring (0, 2).replace ('?', ' ').trim ();
+                final String status = filter.substring (0, 2).replace ("?", "");
                 final String data1 = filter.substring (2, 4).replace ('?', ' ').trim ();
                 final String data2 = filter.substring (4, 6).replace ('?', ' ').trim ();
                 if (status.isEmpty ())
@@ -79,8 +79,17 @@ public class NoteInputImpl extends AbstractNoteInput
                 final List<String> results = new ArrayList<> ();
                 if (status.length () == 1)
                 {
-                    for (int i = 0; i <= 0xF; i++)
-                        results.add (status + Integer.toHexString (i).toUpperCase (Locale.US));
+                    if (filter.charAt (0) == '?')
+                    {
+                        // Only the channel is given, add all channel messages
+                        for (int i = 0x8; i <= 0xE; i++)
+                            results.add (Integer.toHexString (i).toUpperCase (Locale.US) + status);
+                    }
+                    else
+                    {
+                        for (int i = 0; i <= 0xF; i++)
+                            results.add (status + Integer.toHexString (i).toUpperCase (Locale.US));
+                    }
                 }
                 else
                     results.add (status);

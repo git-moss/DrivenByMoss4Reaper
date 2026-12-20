@@ -47,7 +47,7 @@ public class MasterTrackImpl extends TrackImpl implements IMasterTrack
             @Override
             protected void sendValue ()
             {
-                MasterTrackImpl.this.sendPositionedItemOSC ("user/param/0/value", this.value);
+                MasterTrackImpl.this.sendPositionedItemOSC ("param/0/value", this.value);
             }
         };
 

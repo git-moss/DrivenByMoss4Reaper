@@ -132,7 +132,7 @@ public class TrackImpl extends ChannelImpl implements ITrack
     @Override
     public boolean isMutedBySolo ()
     {
-        for (int position = 0; position < this.trackBank.getItemCount (); position++)
+        for (int position = 0; position < this.trackBank.getUnpagedItemCount (); position++)
         {
             final ITrack track = this.trackBank.getUnpagedItem (position);
             if (track != this && track.isSolo ())

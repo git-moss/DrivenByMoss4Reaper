@@ -85,7 +85,7 @@ public class MidiModule extends AbstractModule
     public void flush (final boolean dump)
     {
         final String noteAddress = "/vkb_midi/note/";
-        for (int i = 0; i < 127; i++)
+        for (int i = 0; i < 128; i++)
         {
             final double [] color = this.getNoteColor (i).toDoubleRGB ();
             this.writer.sendOSCColor (noteAddress + i + "/color", color[0], color[1], color[2], dump);
@@ -233,7 +233,7 @@ public class MidiModule extends AbstractModule
                 final int numValue = toInteger (value);
                 if (path.isEmpty ())
                 {
-                    input.sendRawMidiEvent (MidiConstants.CMD_CHANNEL_AFTERTOUCH + midiChannel, 0, numValue);
+                    input.sendRawMidiEvent (MidiConstants.CMD_CHANNEL_AFTERTOUCH + midiChannel, numValue, 0);
                     return;
                 }
                 final int note = Integer.parseInt (path.removeFirst ());

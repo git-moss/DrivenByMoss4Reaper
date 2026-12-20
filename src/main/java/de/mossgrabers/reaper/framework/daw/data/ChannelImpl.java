@@ -89,7 +89,7 @@ public class ChannelImpl extends ItemImpl implements IChannel
         this.volumeParameter = volumeParameter;
         this.panParameter = panParameter;
         this.muteParameter = new MuteParameterImpl (this.valueChanger, this, index);
-        this.soloParameter = new MuteParameterImpl (this.valueChanger, this, index);
+        this.soloParameter = new SoloParameterImpl (this.valueChanger, this, index);
         this.sendBank = new SendBankImpl (dataSetup, this, numSends);
     }
 

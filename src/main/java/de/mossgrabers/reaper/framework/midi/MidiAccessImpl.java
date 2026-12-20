@@ -26,14 +26,15 @@ import java.util.TreeMap;
  */
 public class MidiAccessImpl implements IMidiAccess
 {
-    private static BackendExchange                     backend;
-    private static final Map<String, ReaperMidiDevice> INPUTS_BY_NAME  = new TreeMap<> ();
-    private static final Map<String, ReaperMidiDevice> OUTPUTS_BY_NAME = new TreeMap<> ();
+    private static BackendExchange                        backend;
+    // These maps are never modified but replaced since they are accessed from different threads
+    private static volatile Map<String, ReaperMidiDevice> inputsByName  = new TreeMap<> ();
+    private static volatile Map<String, ReaperMidiDevice> outputsByName = new TreeMap<> ();
 
-    private final IHost                                host;
-    private final MidiConnection []                    midiConnections;
-    private final MidiDevice []                        inputs;
-    private final MidiDevice []                        outputs;
+    private final IHost                                   host;
+    private final MidiConnection []                       midiConnections;
+    private final MidiDevice []                           inputs;
+    private final MidiDevice []                           outputs;
 
 
     /**
@@ -112,12 +113,13 @@ public class MidiAccessImpl implements IMidiAccess
 
 
     /**
-     * Read information about all available MIDI devices in the system.
+     * Read information about all available MIDI devices in the system. Already known devices are
+     * kept since they might be in use by running controllers.
      */
-    public static void readDeviceMetadata ()
+    public static synchronized void readDeviceMetadata ()
     {
-        INPUTS_BY_NAME.clear ();
-        OUTPUTS_BY_NAME.clear ();
+        final Map<String, ReaperMidiDevice> newInputs = new TreeMap<> ();
+        final Map<String, ReaperMidiDevice> newOutputs = new TreeMap<> ();
 
         final Map<String, Integer> keyedNames = new TreeMap<> ();
 
@@ -125,19 +127,22 @@ public class MidiAccessImpl implements IMidiAccess
         if (midiInputs != null)
         {
             for (final Map.Entry<Integer, String> info: midiInputs.entrySet ())
-                addDevice (keyedNames, info, true);
+                addDevice (keyedNames, info, true, inputsByName, newInputs);
         }
 
         final Map<Integer, String> midiOutputs = backend.getMidiOutputs ();
         if (midiOutputs != null)
         {
             for (final Map.Entry<Integer, String> info: midiOutputs.entrySet ())
-                addDevice (keyedNames, info, false);
+                addDevice (keyedNames, info, false, outputsByName, newOutputs);
         }
+
+        inputsByName = newInputs;
+        outputsByName = newOutputs;
     }
 
 
-    private static void addDevice (final Map<String, Integer> keyedNames, final Entry<Integer, String> info, final boolean isInput)
+    private static void addDevice (final Map<String, Integer> keyedNames, final Entry<Integer, String> info, final boolean isInput, final Map<String, ReaperMidiDevice> knownDevices, final Map<String, ReaperMidiDevice> newDevices)
     {
         // Workaround for not unique names since there is no ID for MIDI devices available
         // (note: this info is not available on Windows at all)
@@ -150,11 +155,10 @@ public class MidiAccessImpl implements IMidiAccess
         if (count != null)
             name = String.format ("%s (%d)", name, newCount);
 
-        final ReaperMidiDevice device = new ReaperMidiDevice (info.getKey ().intValue (), name, isInput, backend);
-        if (isInput)
-            INPUTS_BY_NAME.put (name, device);
-        else
-            OUTPUTS_BY_NAME.put (name, device);
+        final int index = info.getKey ().intValue ();
+        final ReaperMidiDevice knownDevice = knownDevices.get (name);
+        final boolean isKnown = knownDevice != null && knownDevice.getDeviceID () == index;
+        newDevices.put (name, isKnown ? knownDevice : new ReaperMidiDevice (index, name, isInput, backend));
     }
 
 
@@ -166,7 +170,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static Collection<ReaperMidiDevice> getOutputDevices ()
     {
-        return OUTPUTS_BY_NAME.values ();
+        return outputsByName.values ();
     }
 
 
@@ -178,7 +182,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static Collection<ReaperMidiDevice> getInputDevices ()
     {
-        return INPUTS_BY_NAME.values ();
+        return inputsByName.values ();
     }
 
 
@@ -190,7 +194,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static MidiDevice getOutputDevice (final String name)
     {
-        return OUTPUTS_BY_NAME.get (name);
+        return outputsByName.get (name);
     }
 
 
@@ -202,6 +206,6 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static MidiDevice getInputDevice (final String name)
     {
-        return INPUTS_BY_NAME.get (name);
+        return inputsByName.get (name);
     }
 }

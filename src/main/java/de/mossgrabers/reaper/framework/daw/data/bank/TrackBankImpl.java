@@ -501,7 +501,7 @@ public class TrackBankImpl extends AbstractTrackBankImpl
         if (track.isSelected ())
         {
             this.currentFolder = p;
-            this.bankOffset = childrenSize / this.pageSize * this.pageSize;
+            this.bankOffset = (childrenSize - 1) / this.pageSize * this.pageSize;
         }
     }
 

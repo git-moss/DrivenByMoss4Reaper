@@ -774,22 +774,23 @@ public class Scales
     {
         final int noteInOctave = this.toNoteInOctave (midiNote);
 
-        int diff = 12;
-        int resultNoteInOctave = 0;
-        for (final int interval: this.selectedScale.getIntervals ())
+        int result = midiNote;
+        int diff = Integer.MAX_VALUE;
+        // The closest note might be in the octave below or above
+        for (int octave = -12; octave <= 12; octave += 12)
         {
-            final int newDiff = Math.abs (interval - noteInOctave);
-            if (Math.abs (interval - noteInOctave) < diff)
+            for (final int interval: this.selectedScale.getIntervals ())
             {
-                diff = newDiff;
-                resultNoteInOctave = interval;
+                final int note = midiNote - noteInOctave + octave + interval;
+                final int newDiff = Math.abs (note - midiNote);
+                if (note >= 0 && note <= 127 && newDiff < diff)
+                {
+                    diff = newDiff;
+                    result = note;
+                }
             }
-            if (diff == 0)
-                break;
         }
-
-        final int octaves = midiNote / 12 * 12;
-        return octaves + (resultNoteInOctave + Scales.OFFSETS[this.scaleOffset]) % 12;
+        return result;
     }
 
 
@@ -1118,7 +1119,7 @@ public class Scales
      */
     public static String formatNoteAndOctave (final int note, final int octaveOffset)
     {
-        return Scales.NOTE_NAMES.get (Math.abs (note % 12)) + Integer.toString (note / 12 + octaveOffset + 1);
+        return Scales.NOTE_NAMES.get (Math.floorMod (note, 12)) + Integer.toString (Math.floorDiv (note, 12) + octaveOffset + 1);
     }
 
 

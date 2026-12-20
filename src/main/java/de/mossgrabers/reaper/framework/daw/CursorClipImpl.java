@@ -27,6 +27,8 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
 {
     private static final String         PATH_NOTE    = "note/";
     private static final StepInfoImpl   EMPTY_STEP   = new StepInfoImpl ();
+    /** Compensates rounding errors of note positions (e.g. triplets). */
+    private static final double         STEP_EPSILON = 0.001;
 
     private boolean                     exists       = false;
     private double                      clipStart    = -1;
@@ -201,9 +203,15 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
     @Override
     public void setPlayRange (final double start, final double end)
     {
-        final double playStart = this.getPlayStart ();
-        this.setPlayStart (playStart + start);
-        this.setPlayEnd (playStart + end);
+        if (this.clipStart == -1)
+            return;
+
+        // The values are relative to the current start of the clip. The clip is trimmed, its
+        // content keeps the position
+        this.clipEnd = this.clipStart + end;
+        this.clipStart += start;
+        this.sendOSC ("range", start + " " + end);
+        this.updateNoteData ();
     }
 
 
@@ -232,7 +240,8 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
     @Override
     public void setLoopStart (final double start)
     {
-        this.setPlayStart (this.getPlayStart () + start);
+        // There is no separate loop range in a Reaper clip, see setPlayRange which needs to be called
+        // as well
     }
 
 
@@ -1179,7 +1188,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         if (row < 0 || row >= this.numRows)
             return;
 
-        final int step = (int) Math.floor (note.getStart () / this.stepLength);
+        final int step = (int) Math.floor (note.getStart () / this.stepLength + STEP_EPSILON);
         final int pageOffset = this.editPage * this.numSteps;
         final int relToPage = step - pageOffset;
         if (relToPage < 0 || relToPage >= this.numSteps)
@@ -1197,7 +1206,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         stepInfo.setVelocity (note.getVelocity () / 127.0);
 
         // Extend longer notes
-        final int endStep = Math.min ((int) Math.floor (note.getEnd () / this.stepLength) - pageOffset, this.numSteps);
+        final int endStep = Math.min ((int) Math.floor (note.getEnd () / this.stepLength + STEP_EPSILON) - pageOffset, this.numSteps);
         for (int i = relToPage + 1; i < endStep; i++)
         {
             final StepInfoImpl stepInfoEx = this.data[channel][i][row];
@@ -1258,7 +1267,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
                 for (int chn = channelStart; chn < channelEnd; chn++)
                 {
                     if (this.data[chn] != null && this.data[chn][step] != null && this.data[chn][step][row] != null && this.data[chn][step][row].getState () == StepState.START)
-                        return new NotePosition (channel, step, row);
+                        return new NotePosition (chn, step, row);
                 }
             }
         }
@@ -1283,7 +1292,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
                 for (int chn = channelStart; chn < channelEnd; chn++)
                 {
                     if (this.data[chn] != null && this.data[chn][step] != null && this.data[chn][step][row] != null && this.data[chn][step][row].getState () == StepState.START)
-                        return new NotePosition (channel, step, row);
+                        return new NotePosition (chn, step, row);
                 }
             }
         }

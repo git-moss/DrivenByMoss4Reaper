@@ -139,5 +139,8 @@ public class SlotBankImpl extends AbstractPagedBankImpl<SlotImpl, ISlot> impleme
             this.items.remove (this.items.size () - 1);
 
         this.itemCount = maxSlotCount;
+
+        // The offset might have been reduced to the number of clips on this track
+        this.setBankOffset (this.sceneBank.getScrollPosition ());
     }
 }

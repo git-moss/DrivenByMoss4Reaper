@@ -91,7 +91,7 @@ public abstract class AbstractPagedBankImpl<S extends T, T extends IItem> extend
         this.itemCount = itemCount;
         final int ps = this.getPageSize ();
         if (ps > 0)
-            this.setBankOffset (Math.min (this.bankOffset, this.itemCount / ps * ps));
+            this.setBankOffset (Math.min (this.bankOffset, Math.max (this.itemCount - 1, 0) / ps * ps));
     }
 
 

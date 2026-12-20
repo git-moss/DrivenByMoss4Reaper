@@ -127,7 +127,7 @@ public class EqBandTypeParameterImpl extends ParameterImpl
     @Override
     public int getValue ()
     {
-        return (int) Math.round (this.bandType.ordinal () * (127.0 / (EqualizerBandType.values ().length - 1)));
+        return this.valueChanger.fromNormalizedValue (this.bandType.ordinal () / (EqualizerBandType.values ().length - 1.0));
     }
 
 
@@ -143,7 +143,7 @@ public class EqBandTypeParameterImpl extends ParameterImpl
     @Override
     public void resetValue ()
     {
-        this.sendOSC (BAND + this.index, -1);
+        this.setType (EqualizerBandType.OFF);
     }
 
 
