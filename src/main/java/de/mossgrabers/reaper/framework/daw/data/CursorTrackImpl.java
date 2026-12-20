@@ -938,6 +938,12 @@ public class CursorTrackImpl implements ICursorTrack
     @Override
     public void swapWithPrevious ()
     {
+        if (this.isPinned)
+        {
+            this.sendPinnedTrackOSC ("movePinnedPrev");
+            return;
+        }
+
         this.sendPositionedItemOSC ("movePrev");
         this.model.getTrackBank ().getItem (Math.max (0, this.getIndex () - 1)).select ();
     }
@@ -947,6 +953,12 @@ public class CursorTrackImpl implements ICursorTrack
     @Override
     public void swapWithNext ()
     {
+        if (this.isPinned)
+        {
+            this.sendPinnedTrackOSC ("movePinnedNext");
+            return;
+        }
+
         this.sendPositionedItemOSC ("moveNext");
         this.model.getTrackBank ().getItem (Math.min (this.model.getTrackBank ().getPageSize () - 1, this.getIndex () + 1)).select ();
     }
@@ -972,20 +984,28 @@ public class CursorTrackImpl implements ICursorTrack
     @Override
     public void setPinned (final boolean isPinned)
     {
-        if (isPinned)
-        {
-            this.pinnedTrack = this.getSelectedTrack ();
-            if (this.pinnedTrack == null || !this.pinnedTrack.doesExist ())
-            {
-                this.setPinned (false);
-                return;
-            }
-        }
-        else
-            this.pinnedTrack = null;
+        final ITrack previousTrack = this.pinnedTrack;
+        final ITrack selectedTrack = isPinned ? this.getSelectedTrack () : null;
+        this.isPinned = selectedTrack != null && selectedTrack.doesExist ();
+        this.pinnedTrack = this.isPinned ? selectedTrack : null;
 
-        this.isPinned = isPinned;
-        this.sendPositionedItemOSC ("pin", this.pinnedTrack == null ? -1 : this.pinnedTrack.getPosition ());
+        // Always use the previously pinned track to un-pin since there might be no selected track on the current page
+        if (this.isPinned)
+            ((ChannelImpl) this.pinnedTrack).sendPositionedItemOSC ("pin", this.pinnedTrack.getPosition ());
+        else if (previousTrack != null)
+            ((ChannelImpl) previousTrack).sendPositionedItemOSC ("pin", -1);
+    }
+
+
+    /**
+     * Update the pinned track after its position has changed. Does nothing if there is no pinned track.
+     *
+     * @param track The track at the new position
+     */
+    public void updatePinnedTrack (final ITrack track)
+    {
+        if (this.isPinned)
+            this.pinnedTrack = track;
     }
 
 
@@ -1068,13 +1088,7 @@ public class CursorTrackImpl implements ICursorTrack
     }
 
 
-    /**
-     * Send an item command with a position.
-     *
-     * @param command The command
-     * @param value The value
-     */
-    private void sendPositionedItemOSC (final String command, final int value)
+    private void sendPositionedItemOSC (final String command, final boolean value)
     {
         final ITrack selectedTrack = this.getSelectedTrack ();
         if (selectedTrack != null)
@@ -1082,11 +1096,10 @@ public class CursorTrackImpl implements ICursorTrack
     }
 
 
-    private void sendPositionedItemOSC (final String command, final boolean value)
+    private void sendPinnedTrackOSC (final String command)
     {
-        final ITrack selectedTrack = this.getSelectedTrack ();
-        if (selectedTrack != null)
-            ((ChannelImpl) selectedTrack).sendPositionedItemOSC (command, value);
+        if (this.pinnedTrack != null)
+            ((ChannelImpl) this.pinnedTrack).sendPositionedItemOSC (command);
     }
 
 

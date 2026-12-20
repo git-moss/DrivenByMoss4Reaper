@@ -25,8 +25,8 @@ public class IniFiles
     private static final String FX_TAGS                 = "reaper-fxtags.ini";
     private static final String FX_FOLDERS              = "reaper-fxfolders.ini";
     private static final String PARAM_MAPS              = "DrivenByMoss4Reaper-ParameterMaps.ini";
-    private static final String REAPER_MAIN             = "REAPER.ini";
-    private static final String REAPER_MAIN2            = "reaper.ini";
+    private static final String REAPER_MAIN             = "reaper.ini";
+    private static final String REAPER_MAIN2            = "REAPER.ini";
 
     private final IniEditor     iniFxTags               = new IniEditor ();
     private final IniEditor     iniFxFolders            = new IniEditor ();

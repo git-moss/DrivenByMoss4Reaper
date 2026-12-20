@@ -436,6 +436,12 @@ public class MessageParser
                 this.rebindKnobs ();
                 break;
 
+            case "pinned":
+                final int pinnedPosition = Integer.parseInt (value);
+                if (pinnedPosition >= 0)
+                    ((CursorTrackImpl) this.model.getCursorTrack ()).updatePinnedTrack (tb.getUnpagedItem (pinnedPosition));
+                break;
+
             default:
                 try
                 {

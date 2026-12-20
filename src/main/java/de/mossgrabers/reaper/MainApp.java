@@ -282,6 +282,8 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
     public void restartControllers ()
     {
         this.instanceManager.stopAll ();
+        // The restarted controllers have no pinned track
+        this.processIntArg (Processor.TRACK, "0/pin", -1);
         this.startControllers ();
     }
 
