@@ -66,6 +66,8 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 {
     private static final int                DEVICE_UPDATE_RATE = 30;
     private static final Pattern            TAG_PATTERN        = Pattern.compile ("(.*?)=\"(.*?)\"\\s*");
+    /** Sent by the backend before the infrastructure is started, if the audio device is closed. */
+    private static final String             AUDIO_CLOSED       = "/project/engine 0\n";
 
     private final LogModel                  logModel           = new LogModel ();
 
@@ -78,6 +80,7 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
     private final String                    iniPath;
     private final IniFiles                  iniFiles           = new IniFiles ();
     private final Object                    startupLock        = new Object ();
+    private volatile boolean                isAudioClosed      = false;
     private final Map<String, String>       instanceSettings   = new HashMap<> ();
 
 
@@ -668,6 +671,14 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
         if (data == null || data.isEmpty ())
             return;
 
+        // Do not use Swing here since this is called before the infrastructure is started. Afterwards, the
+        // same message is the normal update of the engine state
+        if (!this.isFullyInitialised () && AUDIO_CLOSED.equals (data))
+        {
+            this.isAudioClosed = true;
+            return;
+        }
+
         SafeRunLater.execute (this.logModel, () -> {
             for (final String command: data.split ("\n"))
             {
@@ -1003,6 +1014,14 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
     public boolean isFullyInitialised ()
     {
         return this.animationTimer != null;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isAudioClosed ()
+    {
+        return this.isAudioClosed;
     }
 
 

@@ -544,7 +544,10 @@ public class MainFrame extends JFrame
         {
             // First trigger buffered info messages
             this.logModel.info ("");
-            this.logModel.error ("Close all Reaper configuration dialogs to enable the DrivenByMoss window!", null);
+            if (this.callback.isAudioClosed ())
+                this.logModel.error ("The audio device of Reaper is closed. Select one in the Reaper preferences (Audio > Device) to enable the DrivenByMoss window!", null);
+            else
+                this.logModel.error ("Close all Reaper configuration dialogs to enable the DrivenByMoss window!", null);
         }
 
         final boolean isEnabled = hasSelection && fullyInitialised;
