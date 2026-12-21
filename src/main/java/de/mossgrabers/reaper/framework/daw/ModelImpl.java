@@ -198,7 +198,11 @@ public class ModelImpl extends AbstractModel
     {
         // The new clip is already selected by the backend
         if (overdub)
-            ((TrackImpl) track).createClipAndRecord (lengthInBeats);
+        {
+            final TrackImpl trackImpl = getTrackImpl (track);
+            if (trackImpl != null)
+                trackImpl.createClipAndRecord (lengthInBeats);
+        }
         else
             track.createClip (slot.getIndex (), lengthInBeats);
     }
@@ -208,7 +212,22 @@ public class ModelImpl extends AbstractModel
     @Override
     public void recordNoteClip (final ITrack track, final ISlot slot)
     {
-        ((TrackImpl) track).recordClip ();
+        final TrackImpl trackImpl = getTrackImpl (track);
+        if (trackImpl != null)
+            trackImpl.recordClip ();
+    }
+
+
+    /**
+     * Get the track implementation. The cursor track is resolved to the pinned or selected track.
+     *
+     * @param track The track
+     * @return The track implementation or null if there is none (e.g. no track is selected)
+     */
+    private static TrackImpl getTrackImpl (final ITrack track)
+    {
+        final ITrack resolvedTrack = track instanceof final CursorTrackImpl cursorTrack ? cursorTrack.getPinnedOrSelectedTrack () : track;
+        return resolvedTrack instanceof final TrackImpl trackImpl ? trackImpl : null;
     }
 
 

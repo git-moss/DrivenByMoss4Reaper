@@ -62,7 +62,7 @@ import java.util.regex.Pattern;
  *
  * @author Jürgen Moßgraber
  */
-public class MainApp implements BackendExchange, AppCallback, WindowManager
+public abstract class MainApp implements BackendExchange, AppCallback, WindowManager
 {
     private static final int                DEVICE_UPDATE_RATE = 30;
     private static final Pattern            TAG_PATTERN        = Pattern.compile ("(.*?)=\"(.*?)\"\\s*");
@@ -362,12 +362,12 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Call Reaper command in DLL.
+     * Call Reaper command in the backend.
      *
      * @param processor The processor ID
      * @param command The command ID
      */
-    public native void processNoArg (final String processor, final String command);
+    public abstract void processNoArg (final String processor, final String command);
 
 
     /** {@inheritDoc} */
@@ -379,13 +379,13 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Call Reaper command in DLL.
+     * Call Reaper command in the backend.
      *
      * @param processor The processor ID
      * @param command The command ID
      * @param value A string value
      */
-    public native void processStringArg (final String processor, final String command, final String value);
+    public abstract void processStringArg (final String processor, final String command, final String value);
 
 
     /** {@inheritDoc} */
@@ -397,13 +397,13 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Call Reaper command in DLL.
+     * Call Reaper command in the backend.
      *
      * @param processor The processor ID
      * @param command The command ID
      * @param values Several string values
      */
-    public native void processStringArgs (final String processor, final String command, final String [] values);
+    public abstract void processStringArgs (final String processor, final String command, final String [] values);
 
 
     /** {@inheritDoc} */
@@ -415,13 +415,13 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Call Reaper command in DLL.
+     * Call Reaper command in the backend.
      *
      * @param processor The processor ID
      * @param command The command ID
      * @param value An integer value
      */
-    public native void processIntArg (final String processor, final String command, final int value);
+    public abstract void processIntArg (final String processor, final String command, final int value);
 
 
     /** {@inheritDoc} */
@@ -433,13 +433,13 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
 
     /**
-     * Call Reaper command in DLL.
+     * Call Reaper command in the backend.
      *
      * @param processor The processor ID
      * @param command The command ID
      * @param value A double value
      */
-    public native void processDoubleArg (final String processor, final String command, final double value);
+    public abstract void processDoubleArg (final String processor, final String command, final double value);
 
 
     /** {@inheritDoc} */
@@ -456,7 +456,7 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
      *
      * @param processor The processor to delay
      */
-    public native void delayUpdates (final String processor);
+    public abstract void delayUpdates (final String processor);
 
 
     /** {@inheritDoc} */
@@ -473,22 +473,22 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
      * @param processor The processor to The processor to disable/enable
      * @param enable True to enable processor updates, false to disable
      */
-    public native void enableUpdates (String processor, boolean enable);
+    public abstract void enableUpdates (String processor, boolean enable);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void processMidiArg (final int deviceID, final int status, final int data1, final int data2);
+    public abstract void processMidiArg (final int deviceID, final int status, final int data1, final int data2);
 
 
     /** {@inheritDoc} */
     @Override
-    public native Map<Integer, String> getMidiInputs ();
+    public abstract Map<Integer, String> getMidiInputs ();
 
 
     /** {@inheritDoc} */
     @Override
-    public native Map<Integer, String> getMidiOutputs ();
+    public abstract Map<Integer, String> getMidiOutputs ();
 
 
     /** {@inheritDoc} */
@@ -1028,40 +1028,40 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
 
     /** {@inheritDoc} */
     @Override
-    public native boolean openMidiInput (final int deviceID);
+    public abstract boolean openMidiInput (final int deviceID);
 
 
     /** {@inheritDoc} */
     @Override
-    public native boolean openMidiOutput (final int deviceID);
+    public abstract boolean openMidiOutput (final int deviceID);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void closeMidiInput (final int deviceID);
+    public abstract void closeMidiInput (final int deviceID);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void closeMidiOutput (final int deviceID);
+    public abstract void closeMidiOutput (final int deviceID);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void sendMidiData (final int deviceID, final byte [] data);
+    public abstract void sendMidiData (final int deviceID, final byte [] data);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void setNoteInputFilters (final int deviceID, final int noteInputIndex, String [] backendFilters);
+    public abstract void setNoteInputFilters (final int deviceID, final int noteInputIndex, String [] backendFilters);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void setNoteInputKeyTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
+    public abstract void setNoteInputKeyTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
 
 
     /** {@inheritDoc} */
     @Override
-    public native void setNoteInputVelocityTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
+    public abstract void setNoteInputVelocityTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
 }

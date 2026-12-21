@@ -13,8 +13,7 @@ import java.util.TreeMap;
 
 
 /**
- * The application if it runs in its own process. Sends all calls to the C++ backend as messages
- * instead of using JNI. Since all native methods are overwritten, they are never linked.
+ * The application if it runs in its own process. Sends all calls to the C++ backend as messages.
  *
  * @author Jürgen Moßgraber
  */
