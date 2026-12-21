@@ -28,8 +28,8 @@ public interface AppCallback
 
 
     /**
-     * Returns true if the audio device of Reaper is closed. The infrastructure is only started after it
-     * has been opened.
+     * Returns true if the audio device of Reaper is closed. The infrastructure is only started
+     * after it has been opened.
      *
      * @return True if the audio device is closed
      */

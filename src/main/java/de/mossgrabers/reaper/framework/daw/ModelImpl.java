@@ -197,9 +197,10 @@ public class ModelImpl extends AbstractModel
     public void createNoteClip (final ITrack track, final ISlot slot, final int lengthInBeats, final boolean overdub)
     {
         // The new clip is already selected by the backend
-        track.createClip (slot.getIndex (), lengthInBeats);
         if (overdub)
-            this.transport.startRecording ();
+            ((TrackImpl) track).createClipAndRecord (lengthInBeats);
+        else
+            track.createClip (slot.getIndex (), lengthInBeats);
     }
 
 

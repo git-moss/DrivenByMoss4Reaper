@@ -989,7 +989,8 @@ public class CursorTrackImpl implements ICursorTrack
         this.isPinned = selectedTrack != null && selectedTrack.doesExist ();
         this.pinnedTrack = this.isPinned ? selectedTrack : null;
 
-        // Always use the previously pinned track to un-pin since there might be no selected track on the current page
+        // Always use the previously pinned track to un-pin since there might be no selected track
+        // on the current page
         if (this.isPinned)
             ((ChannelImpl) this.pinnedTrack).sendPositionedItemOSC ("pin", this.pinnedTrack.getPosition ());
         else if (previousTrack != null)
@@ -998,7 +999,8 @@ public class CursorTrackImpl implements ICursorTrack
 
 
     /**
-     * Update the pinned track after its position has changed. Does nothing if there is no pinned track.
+     * Update the pinned track after its position has changed. Does nothing if there is no pinned
+     * track.
      *
      * @param track The track at the new position
      */

@@ -240,7 +240,8 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
     @Override
     public void setLoopStart (final double start)
     {
-        // There is no separate loop range in a Reaper clip, see setPlayRange which needs to be called
+        // There is no separate loop range in a Reaper clip, see setPlayRange which needs to be
+        // called
         // as well
     }
 

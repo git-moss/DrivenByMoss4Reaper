@@ -86,14 +86,14 @@ class BackendConnection
     }
 
 
-    private static final int                                   HEADER_LENGTH   = 5;
-    private static final int                                   REQUEST_TIMEOUT = 5;
+    private static final int                               HEADER_LENGTH   = 5;
+    private static final int                               REQUEST_TIMEOUT = 5;
 
-    private final DataInputStream                              in;
-    private final OutputStream                                 out;
-    private final Object                                       writeLock       = new Object ();
-    private final AtomicInteger                                requestCounter  = new AtomicInteger ();
-    private final Map<Integer, CompletableFuture<Message>>     openRequests    = new ConcurrentHashMap<> ();
+    private final DataInputStream                          in;
+    private final OutputStream                             out;
+    private final Object                                   writeLock       = new Object ();
+    private final AtomicInteger                            requestCounter  = new AtomicInteger ();
+    private final Map<Integer, CompletableFuture<Message>> openRequests    = new ConcurrentHashMap<> ();
 
 
     /**
@@ -110,9 +110,9 @@ class BackendConnection
 
 
     /**
-     * Read the next message. Blocks till a message is available. Responses are directly handed to the
-     * waiting thread and are not returned. Must only be called from one thread which must never wait
-     * for a request!
+     * Read the next message. Blocks till a message is available. Responses are directly handed to
+     * the waiting thread and are not returned. Must only be called from one thread which must never
+     * wait for a request!
      *
      * @return The message
      * @throws IOException The connection is closed or broken

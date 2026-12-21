@@ -490,6 +490,17 @@ public class TrackImpl extends ChannelImpl implements ITrack
     }
 
 
+    /**
+     * Create a new clip on the track at the current play position and start recording into it.
+     *
+     * @param lengthInBeats The length of the new clip in beats
+     */
+    public void createClipAndRecord (final int lengthInBeats)
+    {
+        this.sendPositionedItemOSC ("createClipAndRecord", lengthInBeats);
+    }
+
+
     /** {@inheritDoc} */
     @Override
     public boolean hasDrumDevice ()

@@ -671,7 +671,8 @@ public class MainApp implements BackendExchange, AppCallback, WindowManager
         if (data == null || data.isEmpty ())
             return;
 
-        // Do not use Swing here since this is called before the infrastructure is started. Afterwards, the
+        // Do not use Swing here since this is called before the infrastructure is started.
+        // Afterwards, the
         // same message is the normal update of the engine state
         if (!this.isFullyInitialised () && AUDIO_CLOSED.equals (data))
         {

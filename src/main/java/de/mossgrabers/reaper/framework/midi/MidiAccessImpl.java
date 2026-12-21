@@ -14,9 +14,11 @@ import de.mossgrabers.reaper.ui.utils.LogModel;
 import javax.sound.midi.MidiDevice;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 
 /**
@@ -26,15 +28,15 @@ import java.util.TreeMap;
  */
 public class MidiAccessImpl implements IMidiAccess
 {
-    private static BackendExchange                        backend;
+    private static BackendExchange                                      backend;
     // These maps are never modified but replaced since they are accessed from different threads
-    private static volatile Map<String, ReaperMidiDevice> inputsByName  = new TreeMap<> ();
-    private static volatile Map<String, ReaperMidiDevice> outputsByName = new TreeMap<> ();
+    private static final AtomicReference<Map<String, ReaperMidiDevice>> inputsByName  = new AtomicReference<> (Collections.emptyMap ());
+    private static final AtomicReference<Map<String, ReaperMidiDevice>> outputsByName = new AtomicReference<> (Collections.emptyMap ());
 
-    private final IHost                                   host;
-    private final MidiConnection []                       midiConnections;
-    private final MidiDevice []                           inputs;
-    private final MidiDevice []                           outputs;
+    private final IHost                                                 host;
+    private final MidiConnection []                                     midiConnections;
+    private final MidiDevice []                                         inputs;
+    private final MidiDevice []                                        outputs;
 
 
     /**
@@ -127,18 +129,18 @@ public class MidiAccessImpl implements IMidiAccess
         if (midiInputs != null)
         {
             for (final Map.Entry<Integer, String> info: midiInputs.entrySet ())
-                addDevice (keyedNames, info, true, inputsByName, newInputs);
+                addDevice (keyedNames, info, true, inputsByName.get (), newInputs);
         }
 
         final Map<Integer, String> midiOutputs = backend.getMidiOutputs ();
         if (midiOutputs != null)
         {
             for (final Map.Entry<Integer, String> info: midiOutputs.entrySet ())
-                addDevice (keyedNames, info, false, outputsByName, newOutputs);
+                addDevice (keyedNames, info, false, outputsByName.get (), newOutputs);
         }
 
-        inputsByName = newInputs;
-        outputsByName = newOutputs;
+        inputsByName.set (Collections.unmodifiableMap (newInputs));
+        outputsByName.set (Collections.unmodifiableMap (newOutputs));
     }
 
 
@@ -170,7 +172,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static Collection<ReaperMidiDevice> getOutputDevices ()
     {
-        return outputsByName.values ();
+        return outputsByName.get ().values ();
     }
 
 
@@ -182,7 +184,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static Collection<ReaperMidiDevice> getInputDevices ()
     {
-        return inputsByName.values ();
+        return inputsByName.get ().values ();
     }
 
 
@@ -194,7 +196,7 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static MidiDevice getOutputDevice (final String name)
     {
-        return outputsByName.get (name);
+        return outputsByName.get ().get (name);
     }
 
 
@@ -206,6 +208,6 @@ public class MidiAccessImpl implements IMidiAccess
      */
     public static MidiDevice getInputDevice (final String name)
     {
-        return inputsByName.get (name);
+        return inputsByName.get ().get (name);
     }
 }

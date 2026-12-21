@@ -20,9 +20,9 @@ import java.util.regex.Pattern;
 
 
 /**
- * Starts the application in its own process. It is started from the C++ backend and receives messages
- * from it via the standard input. The standard output is not used for the other direction since the
- * Java Virtual Machine and native libraries might print something to it.
+ * Starts the application in its own process. It is started from the C++ backend and receives
+ * messages from it via the standard input. The standard output is not used for the other direction
+ * since the Java Virtual Machine and native libraries might print something to it.
  *
  * @author Jürgen Moßgraber
  */
@@ -39,8 +39,8 @@ public class ProcessMain
      * The main method.
      *
      * @param args On Windows the last argument is the name of the pipe to which the messages to the
-     *            backend must be sent. On MacOS and Linux the standard input is a socket which can be
-     *            used in both directions
+     *            backend must be sent. On MacOS and Linux the standard input is a socket which can
+     *            be used in both directions
      * @throws IOException Could not open the connection to the backend
      */
     public static void main (final String [] args) throws IOException
@@ -78,7 +78,8 @@ public class ProcessMain
             BackendConnection.writeString (out, System.getProperty ("java.version"));
         });
 
-        // All messages need to be executed one after the other but not on this thread since it must be
+        // All messages need to be executed one after the other but not on this thread since it must
+        // be
         // able to receive the answers to the requests which are sent during the execution
         final ExecutorService executor = Executors.newSingleThreadExecutor (runnable -> new Thread (runnable, "Backend messages"));
 
@@ -92,7 +93,8 @@ public class ProcessMain
         }
         catch (final IOException ex)
         {
-            // Closing the connection is the signal to end the process. This happens as well if Reaper
+            // Closing the connection is the signal to end the process. This happens as well if
+            // Reaper
             // crashed. Do not use exit since nothing must be able to prevent or delay it
             System.err.println ("Connection to Reaper closed: " + ex);
             Runtime.getRuntime ().halt (0);
@@ -242,8 +244,8 @@ public class ProcessMain
 
 
     /**
-     * On MacOS a process must ask to become the active application, otherwise the window is displayed
-     * behind the windows of Reaper.
+     * On MacOS a process must ask to become the active application, otherwise the window is
+     * displayed behind the windows of Reaper.
      */
     private static void requestForeground ()
     {
