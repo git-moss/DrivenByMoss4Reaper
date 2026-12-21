@@ -65,7 +65,10 @@ public class GraphicsContextImpl implements IGraphicsContext
     public void fillRectangle (final double x, final double y, final double width, final double height, final ColorEx color)
     {
         this.setColor (color);
-        this.gc.fillRect ((int) x, (int) y, (int) width, (int) height);
+        // Calculate the size from the truncated edges, otherwise the right/bottom edge jitters by 1 pixel
+        final int left = (int) x;
+        final int top = (int) y;
+        this.gc.fillRect (left, top, (int) (x + width) - left, (int) (y + height) - top);
     }
 
 
