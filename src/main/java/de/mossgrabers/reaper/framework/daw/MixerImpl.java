@@ -16,6 +16,11 @@ import de.mossgrabers.reaper.framework.Actions;
  */
 public class MixerImpl extends BaseImpl implements IMixer
 {
+    private boolean isDeviceSectionVisible    = false;
+    private boolean isSendSectionVisible      = false;
+    private boolean isParameterSectionVisible = false;
+
+
     /**
      * Constructor
      *
@@ -65,8 +70,7 @@ public class MixerImpl extends BaseImpl implements IMixer
     @Override
     public boolean isDeviceSectionVisible ()
     {
-        // Not supported
-        return false;
+        return this.isDeviceSectionVisible;
     }
 
 
@@ -82,8 +86,8 @@ public class MixerImpl extends BaseImpl implements IMixer
     @Override
     public boolean isIoSectionVisible ()
     {
-        // Not supported
-        return false;
+        // See toggleIoSectionVisibility
+        return this.isParameterSectionVisible;
     }
 
 
@@ -117,8 +121,7 @@ public class MixerImpl extends BaseImpl implements IMixer
     @Override
     public boolean isSendSectionVisible ()
     {
-        // Not supported
-        return false;
+        return this.isSendSectionVisible;
     }
 
 
@@ -127,6 +130,39 @@ public class MixerImpl extends BaseImpl implements IMixer
     public void toggleSendsSectionVisibility ()
     {
         this.invokeAction (Actions.TOGGLE_FX_SENDS);
+    }
+
+
+    /**
+     * Set the visibility state of the device section.
+     *
+     * @param isVisible True if visible
+     */
+    public void setDeviceSectionVisibleState (final boolean isVisible)
+    {
+        this.isDeviceSectionVisible = isVisible;
+    }
+
+
+    /**
+     * Set the visibility state of the sends section.
+     *
+     * @param isVisible True if visible
+     */
+    public void setSendSectionVisibleState (final boolean isVisible)
+    {
+        this.isSendSectionVisible = isVisible;
+    }
+
+
+    /**
+     * Set the visibility state of the FX parameters section.
+     *
+     * @param isVisible True if visible
+     */
+    public void setParameterSectionVisibleState (final boolean isVisible)
+    {
+        this.isParameterSectionVisible = isVisible;
     }
 
 

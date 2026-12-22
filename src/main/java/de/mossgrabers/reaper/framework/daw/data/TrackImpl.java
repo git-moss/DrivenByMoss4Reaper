@@ -5,6 +5,7 @@
 package de.mossgrabers.reaper.framework.daw.data;
 
 import de.mossgrabers.framework.daw.constants.RecordQuantization;
+import de.mossgrabers.framework.daw.data.IDeviceMetadata;
 import de.mossgrabers.framework.daw.data.ITrack;
 import de.mossgrabers.framework.daw.data.bank.IParameterBank;
 import de.mossgrabers.framework.daw.data.bank.ISlotBank;
@@ -18,6 +19,7 @@ import de.mossgrabers.reaper.framework.daw.data.bank.SceneBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.bank.SlotBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.bank.TrackBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterImpl;
+import de.mossgrabers.reaper.framework.device.DeviceMetadataImpl;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -321,7 +323,16 @@ public class TrackImpl extends ChannelImpl implements ITrack
     @Override
     public boolean isPlaying ()
     {
-        // Not supported
+        if (!this.doesExist () || !this.dataSetup.getTransport ().isPlaying ())
+            return false;
+
+        final SlotBankImpl slots = (SlotBankImpl) this.slotBank;
+        final int count = slots.getItemCount ();
+        for (int i = 0; i < count; i++)
+        {
+            if (slots.getUnpagedItem (i).isPlaying ())
+                return true;
+        }
         return false;
     }
 
@@ -519,6 +530,24 @@ public class TrackImpl extends ChannelImpl implements ITrack
     public IParameterBank getParameterBank ()
     {
         return this.parameterBank;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void addDevice (final IDeviceMetadata metadata)
+    {
+        if (this.doesExist ())
+            this.sendPositionedItemOSC ("addDevice", ((DeviceMetadataImpl) metadata).getCreationName ());
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void addEqualizerDevice ()
+    {
+        if (this.doesExist ())
+            this.sendPositionedItemOSC ("addEqualizer");
     }
 
 

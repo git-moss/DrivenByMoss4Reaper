@@ -10,10 +10,10 @@ import de.mossgrabers.framework.observer.IItemSelectionObserver;
 import de.mossgrabers.reaper.communication.Processor;
 import de.mossgrabers.reaper.framework.daw.DataSetupEx;
 import de.mossgrabers.reaper.framework.daw.data.bank.TrackBankImpl;
+import de.mossgrabers.reaper.framework.daw.data.parameter.DeviceParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.MasterPanningParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.MasterVolumeParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterImpl;
-import de.mossgrabers.reaper.framework.daw.data.parameter.UserParameterImpl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ import java.util.List;
 public class MasterTrackImpl extends TrackImpl implements IMasterTrack
 {
     private final List<IItemSelectionObserver> observers = new ArrayList<> ();
-    private final UserParameterImpl            crossfaderParameter;
+    private final ParameterImpl                crossfaderParameter;
 
 
     /**
@@ -42,14 +42,8 @@ public class MasterTrackImpl extends TrackImpl implements IMasterTrack
     {
         super (dataSetup, trackBank, 0, 1, numSends, 0, numParams, new MasterVolumeParameterImpl (dataSetup, 0.716), new MasterPanningParameterImpl (dataSetup, 0.5));
 
-        this.crossfaderParameter = new UserParameterImpl (dataSetup, 0, null)
-        {
-            @Override
-            protected void sendValue ()
-            {
-                MasterTrackImpl.this.sendPositionedItemOSC ("param/0/value", this.value);
-            }
-        };
+        // The first FX parameter of the master track
+        this.crossfaderParameter = new DeviceParameterImpl (dataSetup, Processor.MASTER, 0, 0);
 
         // Master channel does always exist
         this.setExists (true);

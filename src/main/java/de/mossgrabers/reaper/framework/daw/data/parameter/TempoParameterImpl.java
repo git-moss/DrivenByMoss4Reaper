@@ -129,6 +129,14 @@ public class TempoParameterImpl extends AbstractParameterImpl implements IParame
 
     /** {@inheritDoc} */
     @Override
+    public void setInternalModulatedValue (final double modulatedValue)
+    {
+        // Not used
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
     public void setInternalNumberOfSteps (final int numberOfSteps)
     {
         // Not used

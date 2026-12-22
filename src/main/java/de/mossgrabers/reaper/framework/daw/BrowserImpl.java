@@ -16,6 +16,7 @@ import de.mossgrabers.reaper.communication.BackendExchange;
 import de.mossgrabers.reaper.communication.Processor;
 import de.mossgrabers.reaper.framework.daw.data.CursorDeviceImpl;
 import de.mossgrabers.reaper.framework.daw.data.ItemImpl;
+import de.mossgrabers.reaper.framework.daw.data.TrackImpl;
 import de.mossgrabers.reaper.framework.device.DeviceCollection;
 import de.mossgrabers.reaper.framework.device.DeviceFileType;
 import de.mossgrabers.reaper.framework.device.DeviceManager;
@@ -108,6 +109,10 @@ public class BrowserImpl extends AbstractBrowser
     private final IBrowserColumn [] []                    columnDataContentTypes;
     private final BrowserDialog                           browserWindow;
     private int                                           insertPosition;
+    /** The track to add the device to or null to insert it relative to the cursor device. */
+    private TrackImpl                                     targetTrack;
+    /** True to add the device to the container which is selected as the cursor device. */
+    private boolean                                       addToContainer      = false;
     private final Object                                  parsePresetFileLock = new Object ();
 
 
@@ -323,6 +328,7 @@ public class BrowserImpl extends AbstractBrowser
         this.infoText = "Add device to: " + channel.getName ();
 
         this.browse (BrowserContentType.DEVICE, 0);
+        this.targetTrack = channel instanceof final TrackImpl track ? track : null;
     }
 
 
@@ -369,7 +375,13 @@ public class BrowserImpl extends AbstractBrowser
     @Override
     public void addDeviceToSelectedSlotChain (final ICursorDevice cursorDevice)
     {
-        // Not supported
+        if (!cursorDevice.hasSlots ())
+            return;
+
+        this.infoText = "Add device to: " + cursorDevice.getName ();
+
+        this.browse (BrowserContentType.DEVICE, 0);
+        this.addToContainer = true;
     }
 
 
@@ -406,7 +418,14 @@ public class BrowserImpl extends AbstractBrowser
                     {
                         final DeviceMetadataImpl device = result.getDevice ();
                         if (device != null)
-                            this.sender.processStringArg (Processor.DEVICE, "add/" + this.insertPosition + "/", device.getCreationName ());
+                        {
+                            if (this.addToContainer)
+                                this.sender.processStringArg (Processor.DEVICE, "container/add", device.getCreationName ());
+                            else if (this.targetTrack == null)
+                                this.sender.processStringArg (Processor.DEVICE, "add/" + this.insertPosition + "/", device.getCreationName ());
+                            else
+                                this.targetTrack.addDevice (device);
+                        }
                     }
                     break;
 
@@ -424,6 +443,8 @@ public class BrowserImpl extends AbstractBrowser
 
         this.enableObservers (false);
         this.insertPosition = -1;
+        this.targetTrack = null;
+        this.addToContainer = false;
         this.isBrowserActive = false;
         this.fireActiveObserver (this.isBrowserActive);
     }

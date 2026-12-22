@@ -419,11 +419,14 @@ public class ModelImpl extends AbstractModel
                 final boolean isSelected = Integer.parseInt (clipParts[pos++]) > 0;
                 final Optional<double []> color = this.parseColor (clipParts[pos++]);
                 final boolean isMuted = Integer.parseInt (clipParts[pos++]) > 0;
+                final double startTime = Double.parseDouble (clipParts[pos++]);
+                final double endTime = Double.parseDouble (clipParts[pos++]);
 
                 final SlotImpl slot = slotBank.getUnpagedItem (i);
                 slot.setPosition (i);
                 slot.setSelected (isSelected);
                 slot.setMuted (isMuted);
+                slot.setTimeRange (startTime, endTime);
                 slot.setInternalName (name);
                 if (color.isPresent ())
                     slot.setColor (new ColorEx (color.get ()));

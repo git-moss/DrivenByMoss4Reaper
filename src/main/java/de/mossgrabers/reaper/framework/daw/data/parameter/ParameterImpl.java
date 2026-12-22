@@ -23,6 +23,7 @@ public class ParameterImpl extends ItemImpl implements IParameterEx
 
     protected double        value;
     protected double        lastReceivedValue = -1;
+    private double          modulatedValue    = -1;
     private int             numberOfSteps;
 
     private final int       defaultValue;
@@ -163,8 +164,7 @@ public class ParameterImpl extends ItemImpl implements IParameterEx
     @Override
     public int getModulatedValue ()
     {
-        // Not supported
-        return this.getValue ();
+        return this.modulatedValue < 0 ? this.getValue () : this.valueChanger.fromNormalizedValue (this.modulatedValue);
     }
 
 
@@ -209,6 +209,14 @@ public class ParameterImpl extends ItemImpl implements IParameterEx
             this.lastReceivedValue = value;
         else
             this.value = value;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void setInternalModulatedValue (final double modulatedValue)
+    {
+        this.modulatedValue = modulatedValue;
     }
 
 
@@ -274,6 +282,7 @@ public class ParameterImpl extends ItemImpl implements IParameterEx
         destParam.setExists (this.exists);
         destParam.setInternalValue (this.value);
         destParam.setValueStr (this.valueStr);
+        destParam.setInternalModulatedValue (this.modulatedValue);
     }
 
 

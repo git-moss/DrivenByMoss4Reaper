@@ -20,8 +20,10 @@ import de.mossgrabers.reaper.framework.daw.data.bank.ParameterBankImpl;
  */
 public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevice
 {
-    private int               deviceCount = 0;
-    private final IDeviceBank deviceBank;
+    private static final String SLOT_CHAIN  = "FX";
+
+    private int                 deviceCount = 0;
+    private final IDeviceBank   deviceBank;
 
 
     /**
@@ -168,7 +170,8 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public void selectParent ()
     {
-        // Not supported
+        if (this.isNested ())
+            this.sender.processNoArg (Processor.DEVICE, "container/leave");
     }
 
 
@@ -184,8 +187,8 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public void swapWithPrevious ()
     {
+        // The backend keeps the moved device selected
         this.sendDeviceOSC ("movePrev");
-        this.deviceBank.getItem (Math.max (0, this.getIndex () - 1)).select ();
     }
 
 
@@ -193,8 +196,8 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public void swapWithNext ()
     {
+        // The backend keeps the moved device selected
         this.sendDeviceOSC ("moveNext");
-        this.deviceBank.getItem (Math.min (this.deviceBank.getPageSize () - 1, this.getIndex () + 1)).select ();
     }
 
 
@@ -202,8 +205,10 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public String [] getSlotChains ()
     {
-        // Not supported
-        return new String [0];
+        return this.hasSlots () ? new String []
+        {
+            SLOT_CHAIN
+        } : new String [0];
     }
 
 
@@ -211,7 +216,8 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public void selectSlotChain (final String slotChainName)
     {
-        // Not supported
+        if (this.hasSlots ())
+            this.sender.processNoArg (Processor.DEVICE, "container/enter");
     }
 
 
@@ -219,8 +225,7 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public String getSelectedSlotChain ()
     {
-        // Not supported
-        return "";
+        return this.hasSlots () ? SLOT_CHAIN : "";
     }
 
 
@@ -228,7 +233,7 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public void setSelectedSlotChain (final String slotChainName)
     {
-        // Not supported
+        // There is only one which is always selected
     }
 
 
@@ -236,8 +241,7 @@ public class CursorDeviceImpl extends SpecificDeviceImpl implements ICursorDevic
     @Override
     public boolean isSelectedSlotChainEmpty ()
     {
-        // Not supported
-        return true;
+        return this.getContainerSize () <= 0;
     }
 
 

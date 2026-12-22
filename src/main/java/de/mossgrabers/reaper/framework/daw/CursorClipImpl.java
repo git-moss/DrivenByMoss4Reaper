@@ -410,7 +410,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         final int step = notePosition.getStep ();
         final int row = notePosition.getNote ();
         final double pos = (step + this.editPage * this.numSteps) * this.stepLength;
-        this.sendOSC (PATH_NOTE + row + "/toggle", pos + " " + this.stepLength + " " + velocity + " " + notePosition.getChannel () + " 0");
+        this.sendOSC (PATH_NOTE + row + "/toggle", pos + " " + this.stepLength + " " + velocity + " " + notePosition.getChannel () + " 0 " + this.stepLength);
     }
 
 
@@ -429,7 +429,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         final int step = notePosition.getStep ();
         final int row = notePosition.getNote ();
         final double pos = (step + this.editPage * this.numSteps) * this.stepLength;
-        this.sendOSC (PATH_NOTE + row + "/set", pos + " " + duration + " " + velocity + " " + notePosition.getChannel () + " 0");
+        this.sendOSC (PATH_NOTE + row + "/set", pos + " " + duration + " " + velocity + " " + notePosition.getChannel () + " 0 " + this.stepLength);
     }
 
 
@@ -446,7 +446,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         final int step = notePosition.getStep ();
         final int row = notePosition.getNote ();
         final double pos = (step + this.editPage * this.numSteps) * this.stepLength;
-        this.sendOSC (PATH_NOTE + row + "/update", pos + " " + duration + " " + velocity + " " + notePosition.getChannel () + " " + (isMuted ? "1" : "0"));
+        this.sendOSC (PATH_NOTE + row + "/update", pos + " " + duration + " " + velocity + " " + notePosition.getChannel () + " " + (isMuted ? "1 " : "0 ") + this.stepLength);
     }
 
 
@@ -878,7 +878,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         final int channel = notePosition.getChannel ();
         final int step = notePosition.getStep ();
         final int row = notePosition.getNote ();
-        this.sendOSC (PATH_NOTE + row + "/clear/" + channel, (step + this.editPage * this.numSteps) * this.stepLength);
+        this.sendOSC (PATH_NOTE + row + "/clear/" + channel + "/" + this.stepLength, (step + this.editPage * this.numSteps) * this.stepLength);
     }
 
 
@@ -889,7 +889,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
         final int channel = notePosition.getChannel ();
         final int step = notePosition.getStep ();
         final int row = notePosition.getNote ();
-        this.sendOSC (PATH_NOTE + row + "/moveY/" + channel + "/" + newRow, (step + this.editPage * this.numSteps) * this.stepLength);
+        this.sendOSC (PATH_NOTE + row + "/moveY/" + channel + "/" + newRow + "/" + this.stepLength, (step + this.editPage * this.numSteps) * this.stepLength);
     }
 
 
@@ -905,7 +905,7 @@ public class CursorClipImpl extends BaseImpl implements INoteClip
     @Override
     public void clearColumn (final int channel, final int column)
     {
-        this.sendOSC (PATH_NOTE + "0/clearPosition/" + channel, (column + this.editPage * this.numSteps) * this.stepLength);
+        this.sendOSC (PATH_NOTE + "0/clearPosition/" + channel + "/" + this.stepLength, (column + this.editPage * this.numSteps) * this.stepLength);
     }
 
 

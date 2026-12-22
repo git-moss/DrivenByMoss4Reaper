@@ -25,6 +25,7 @@ import de.mossgrabers.framework.parameter.IParameter;
 import de.mossgrabers.reaper.framework.daw.ApplicationImpl;
 import de.mossgrabers.reaper.framework.daw.ArrangerImpl;
 import de.mossgrabers.reaper.framework.daw.BrowserImpl;
+import de.mossgrabers.reaper.framework.daw.MixerImpl;
 import de.mossgrabers.reaper.framework.daw.ModelImpl;
 import de.mossgrabers.reaper.framework.daw.Note;
 import de.mossgrabers.reaper.framework.daw.ProjectImpl;
@@ -176,6 +177,10 @@ public class MessageParser
                 }
                 break;
 
+            case "mixer":
+                this.parseMixer (parts, Integer.parseInt (value) > 0);
+                break;
+
             case "click":
                 this.parseClick (parts, value);
                 break;
@@ -234,6 +239,31 @@ public class MessageParser
             default:
                 this.host.error ("Unhandled OSC address: " + osc + " " + value);
                 return;
+        }
+    }
+
+
+    private void parseMixer (final Queue<String> parts, final boolean isVisible)
+    {
+        final MixerImpl mixer = (MixerImpl) this.model.getMixer ();
+        final String section = parts.poll ();
+        switch (section)
+        {
+            case "devices":
+                mixer.setDeviceSectionVisibleState (isVisible);
+                break;
+
+            case "sends":
+                mixer.setSendSectionVisibleState (isVisible);
+                break;
+
+            case "parameters":
+                mixer.setParameterSectionVisibleState (isVisible);
+                break;
+
+            default:
+                this.host.error ("Unhandled Mixer parameter: " + section);
+                break;
         }
     }
 
@@ -316,6 +346,10 @@ public class MessageParser
                     this.transport.setDenominator (denominator);
                 break;
 
+            case "punchmode":
+                this.transport.setPunchModeState (Integer.parseInt (value));
+                break;
+
             case "followPlayback":
                 this.arranger.setPlaybackFollow (Double.parseDouble (value) > 0);
                 break;
@@ -373,6 +407,10 @@ public class MessageParser
                 this.transport.setPositionText (value);
                 return;
 
+            case "qn":
+                this.parseTimeInBeats (parts, Double.parseDouble (value));
+                return;
+
             case "hzoom":
                 this.transport.setHZoom (Double.parseDouble (value));
                 return;
@@ -415,6 +453,32 @@ public class MessageParser
 
             default:
                 this.host.error ("Unhandled Time parameter: " + cmd);
+                break;
+        }
+    }
+
+
+    private void parseTimeInBeats (final Queue<String> parts, final double beats)
+    {
+        if (parts.isEmpty ())
+        {
+            this.transport.setPositionBeatsValue (beats);
+            return;
+        }
+
+        final String cmd = parts.poll ();
+        switch (cmd)
+        {
+            case "loopstart":
+                this.transport.setLoopStartBeatsValue (beats);
+                break;
+
+            case "loopend":
+                this.transport.setLoopEndBeatsValue (beats);
+                break;
+
+            default:
+                this.host.error ("Unhandled Time parameter in beats: " + cmd);
                 break;
         }
     }
@@ -723,12 +787,24 @@ public class MessageParser
                 device.setName (value);
                 break;
 
+            case "preset":
+                device.setPresetName (value);
+                break;
+
             case "window":
                 device.setWindowOpen (Double.parseDouble (value) > 0);
                 break;
 
             case "expand":
                 device.setExpanded (Double.parseDouble (value) > 0);
+                break;
+
+            case "nested":
+                device.setNested (Integer.parseInt (value) > 0);
+                break;
+
+            case "container":
+                device.setContainerSize (Integer.parseInt (value));
                 break;
 
             case "sibling":
@@ -890,6 +966,10 @@ public class MessageParser
                 }
                 else if ("str".equals (parts.poll ()))
                     p.setValueStr (value);
+                break;
+
+            case "modulated":
+                p.setInternalModulatedValue (Double.parseDouble (value));
                 break;
 
             case "steps":

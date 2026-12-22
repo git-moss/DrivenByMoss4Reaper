@@ -12,6 +12,7 @@ import de.mossgrabers.framework.observer.IParameterValueObserver;
 import de.mossgrabers.framework.parameter.IParameter;
 import de.mossgrabers.reaper.communication.Processor;
 import de.mossgrabers.reaper.framework.daw.DataSetupEx;
+import de.mossgrabers.reaper.framework.daw.data.parameter.DeviceParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterProxy;
 import de.mossgrabers.reaper.framework.daw.data.parameter.map.ParameterMap;
@@ -140,7 +141,7 @@ public class ParameterBankImpl extends AbstractPagedBankImpl<ParameterImpl, IPar
     @Override
     protected ParameterImpl createItem (final int position)
     {
-        return new ParameterImpl (this.dataSetup, this.processor, position % this.pageSize, 0);
+        return new DeviceParameterImpl (this.dataSetup, this.processor, position % this.pageSize, 0);
     }
 
 

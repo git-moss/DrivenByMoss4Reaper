@@ -13,7 +13,7 @@ package de.mossgrabers.reaper.process;
 final class MessageType
 {
     /** The version of the protocol. Increase if anything in the protocol is changed. */
-    static final int PROTOCOL_VERSION                = 1;
+    static final int PROTOCOL_VERSION                = 2;
 
     /** The maximum length of a message. A larger length means that the data stream is broken. */
     static final int MAX_MESSAGE_LENGTH              = 64 * 1024 * 1024;

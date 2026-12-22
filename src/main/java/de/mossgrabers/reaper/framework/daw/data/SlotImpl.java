@@ -26,6 +26,8 @@ public class SlotImpl extends ItemImpl implements ISlot
     private boolean          isMuted;
     private ColorEx          color = new ColorEx (0.2, 0.2, 0.2);
     private final ISceneBank sceneBank;
+    private double           startTime;
+    private double           endTime;
 
 
     /**
@@ -98,18 +100,18 @@ public class SlotImpl extends ItemImpl implements ISlot
         if (!this.doesExist ())
             return false;
 
-        // Play cursor is in range of clip and recording as well as playback is active
+        final ITransport transport = this.dataSetup.getTransport ();
+        if (!transport.isRecording () || !this.track.isRecArm ())
+            return false;
+
+        // Play cursor is in range of the clip
+        final double playPosition = transport.getPosition ();
+        if (this.hasContent ())
+            return this.isInRange (playPosition);
+
+        // An empty slot has no position, therefore use the range of the scene
         final IScene scene = this.sceneBank.getItem (this.index);
-        if (scene.doesExist () && scene instanceof final SceneImpl sceneImpl)
-        {
-            final ITransport transport = this.dataSetup.getTransport ();
-            if (transport.isRecording () && this.track.isRecArm ())
-            {
-                final double playPosition = transport.getPosition ();
-                return playPosition >= sceneImpl.getBeginPosition () && playPosition <= sceneImpl.getEndPosition ();
-            }
-        }
-        return false;
+        return scene.doesExist () && scene instanceof final SceneImpl sceneImpl && playPosition >= sceneImpl.getBeginPosition () && playPosition <= sceneImpl.getEndPosition ();
     }
 
 
@@ -125,21 +127,32 @@ public class SlotImpl extends ItemImpl implements ISlot
     @Override
     public boolean isPlaying ()
     {
-        if (!(this.doesExist () && this.hasContent ()))
+        if (!this.doesExist () || !this.hasContent ())
             return false;
 
-        // Play cursor is in range of clip (scene) and playback is active
-        final IScene scene = this.sceneBank.getItem (this.index);
-        if (scene.doesExist () && scene instanceof final SceneImpl sceneImpl)
-        {
-            final ITransport transport = this.dataSetup.getTransport ();
-            if (transport.isPlaying ())
-            {
-                final double playPosition = transport.getPosition ();
-                return playPosition >= sceneImpl.getBeginPosition () && playPosition <= sceneImpl.getEndPosition ();
-            }
-        }
-        return false;
+        // Play cursor is in range of the clip and playback is active
+        final ITransport transport = this.dataSetup.getTransport ();
+        return transport.isPlaying () && this.isInRange (transport.getPosition ());
+    }
+
+
+    /**
+     * Set the position of the clip in the arranger.
+     *
+     * @param startTime The start of the clip in seconds
+     * @param endTime The end of the clip in seconds
+     */
+    public void setTimeRange (final double startTime, final double endTime)
+    {
+        this.startTime = startTime;
+        this.endTime = endTime;
+    }
+
+
+    private boolean isInRange (final double time)
+    {
+        // Exclude the end, otherwise 2 adjacent clips would be active at the same time
+        return time >= this.startTime && time < this.endTime;
     }
 
 

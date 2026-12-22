@@ -18,7 +18,6 @@ import de.mossgrabers.reaper.framework.daw.data.bank.SendBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.PanningParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterImpl;
 import de.mossgrabers.reaper.framework.daw.data.parameter.VolumeParameterImpl;
-import de.mossgrabers.reaper.framework.device.DeviceMetadataImpl;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -700,7 +699,8 @@ public class ChannelImpl extends ItemImpl implements IChannel
     @Override
     public void addDevice (final IDeviceMetadata metadata)
     {
-        this.sender.processStringArg (Processor.DEVICE, "add/0", ((DeviceMetadataImpl) metadata).getCreationName ());
+        // Drum pads and layers do not have their own devices, therefore add it to the current track
+        this.dataSetup.getCursorTrack ().addDevice (metadata);
     }
 
 

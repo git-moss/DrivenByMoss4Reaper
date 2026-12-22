@@ -16,6 +16,8 @@ import de.mossgrabers.reaper.framework.daw.data.bank.DrumPadBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.bank.LayerBankImpl;
 import de.mossgrabers.reaper.framework.daw.data.bank.ParameterBankImpl;
 
+import java.util.Locale;
+
 
 /**
  * Proxy to the Reaper Cursor device.
@@ -24,6 +26,10 @@ import de.mossgrabers.reaper.framework.daw.data.bank.ParameterBankImpl;
  */
 public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
 {
+    private static final String     NO_PRESET          = "none";
+    private static final String     VST3_PRESET_ENDING = ".vstpreset";
+
+    private String                  presetName         = NO_PRESET;
     private boolean                 isWindowOpen;
     private boolean                 isExpanded;
     private final ParameterBankImpl parameterBank;
@@ -32,6 +38,8 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     private final IDrumPadBank      drumPadBank;
     private final IParameterList    parameterList;
     private int                     lastTouchedParameterIndex;
+    private boolean                 isNested           = false;
+    private int                     containerSize      = -1;
 
 
     /**
@@ -142,7 +150,31 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     @Override
     public String getPresetName ()
     {
-        return "none";
+        return this.presetName;
+    }
+
+
+    /**
+     * Set the name of the selected preset.
+     *
+     * @param presetName The name, might be null or empty if no preset is selected. Is the full path for
+     *            factory presets of VST3 plugins.
+     */
+    public void setPresetName (final String presetName)
+    {
+        if (presetName == null || presetName.isBlank ())
+        {
+            this.presetName = NO_PRESET;
+            return;
+        }
+
+        String name = presetName;
+        if (name.toLowerCase (Locale.US).endsWith (VST3_PRESET_ENDING))
+        {
+            name = name.substring (0, name.length () - VST3_PRESET_ENDING.length ());
+            name = name.substring (Math.max (name.lastIndexOf ('/'), name.lastIndexOf ('\\')) + 1);
+        }
+        this.presetName = name;
     }
 
 
@@ -184,8 +216,18 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     @Override
     public boolean isNested ()
     {
-        // Not supported
-        return false;
+        return this.isNested;
+    }
+
+
+    /**
+     * Set the nested state.
+     *
+     * @param isNested True if the device is in a container
+     */
+    public void setNested (final boolean isNested)
+    {
+        this.isNested = isNested;
     }
 
 
@@ -227,8 +269,30 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     @Override
     public boolean hasSlots ()
     {
-        // Not supported
-        return false;
+        // The content of a container is available as one slot chain
+        return this.containerSize >= 0;
+    }
+
+
+    /**
+     * Get the number of devices in the container.
+     *
+     * @return The number of devices, -1 if the device is not a container
+     */
+    public int getContainerSize ()
+    {
+        return this.containerSize;
+    }
+
+
+    /**
+     * Set the number of devices in the container.
+     *
+     * @param containerSize The number of devices, -1 if the device is not a container
+     */
+    public void setContainerSize (final int containerSize)
+    {
+        this.containerSize = containerSize;
     }
 
 

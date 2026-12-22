@@ -40,6 +40,42 @@ jar {
     }
 }
 
+// The communication test is not part of the release, see communicationtest/README.md
+sourceSets {
+    communicationTest {
+        java.srcDirs = ['communicationtest/java']
+        resources.srcDirs = []
+        compileClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    communicationTestImplementation.extendsFrom implementation
+}
+
+tasks.register('communicationTestJar', Jar) {
+    archiveBaseName = 'DrivenByMoss4Reaper-CommunicationTest'
+    archiveVersion = ''
+    destinationDirectory = layout.buildDirectory.dir('communicationtest')
+    from sourceSets.communicationTest.output
+}
+
+// Builds the main jar as well to make sure that both match
+tasks.register('installCommunicationTest', Copy) {
+    dependsOn jar
+    from communicationTestJar
+    into {
+        switch (OperatingSystem.get()) {
+            case OperatingSystem.WINDOWS:
+                return 'C:\\Users\\' + System.properties['user.name'] + '\\AppData\\Roaming\\Reaper\\UserPlugins\\drivenbymoss-libs'
+            case OperatingSystem.MAC:
+                return '/Users/' + System.properties['user.name'] + '/Library/Application Support/REAPER/UserPlugins/drivenbymoss-libs'
+            default:
+                return '/home/' + System.properties['user.name'] + '/.config/REAPER/UserPlugins/drivenbymoss-libs'
+        }
+    }
+}
+
 distTar.enabled = false
 startScripts.enabled = false
 

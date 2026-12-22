@@ -5,3 +5,6 @@ build
 /.project
 /*.config
 .DS_Store
+/communicationtest/reaper/Exchange
+/communicationtest/reaper/Work
+/communicationtest/reaper/Backups

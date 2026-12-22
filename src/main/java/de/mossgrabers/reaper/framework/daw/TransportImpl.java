@@ -62,6 +62,10 @@ public class TransportImpl extends BaseImpl implements ITransport
     private final IModel                       model;
 
     private double                             position           = 0;                       // Time
+    // These are in quarter notes and respect all tempo changes of the project
+    private double                             positionBeats      = 0;
+    private double                             loopStartBeats     = 0;
+    private double                             loopEndBeats       = 0;
     private String                             positionStr        = "";
     private String                             beatsStr           = "";
     private double                             loopStart          = 0;
@@ -588,21 +592,24 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public void setPosition (final double time)
     {
-        this.setPosition (time, true);
-    }
-
-
-    private void setPosition (final double time, final boolean snap)
-    {
         synchronized (UPDATE_LOCK)
         {
             if (this.isAutomationRecActive ())
                 this.sender.delayUpdates (Processor.TRANSPORT);
             this.position = time;
-            if (snap)
-                this.sender.processDoubleArg (Processor.TIME, this.position);
-            else
-                this.sender.processDoubleArg (Processor.TIME, "nosnap", this.position);
+            this.sender.processDoubleArg (Processor.TIME, this.position);
+        }
+    }
+
+
+    private void setPositionBeats (final double beats, final boolean snap)
+    {
+        synchronized (UPDATE_LOCK)
+        {
+            if (this.isAutomationRecActive ())
+                this.sender.delayUpdates (Processor.TRANSPORT);
+            this.positionBeats = beats;
+            this.sender.processDoubleArg (Processor.TIME, snap ? "beats" : "beats/nosnap", beats);
         }
     }
 
@@ -629,9 +636,9 @@ public class TransportImpl extends BaseImpl implements ITransport
     {
         final double resolution = this.getZoomResolution ();
         final double fraction = this.calcScrollFraction (resolution, slow);
-        final double pos = Math.round (this.secondsToBeats (this.position) / fraction) * fraction;
+        final double pos = Math.round (this.positionBeats / fraction) * fraction;
         final double beats = increase ? pos + fraction : Math.max (pos - fraction, 0.0);
-        this.setPosition (this.beatsToSeconds (beats), !slow);
+        this.setPositionBeats (beats, !slow);
     }
 
 
@@ -641,15 +648,36 @@ public class TransportImpl extends BaseImpl implements ITransport
     }
 
 
-    private double beatsToSeconds (final double beats)
+    /**
+     * Set the position value.
+     *
+     * @param beats The position in beats (quarter notes)
+     */
+    public void setPositionBeatsValue (final double beats)
     {
-        return beats * 60.0 / this.getTempo ();
+        this.positionBeats = beats;
     }
 
 
-    private double secondsToBeats (final double seconds)
+    /**
+     * Set the loop start value.
+     *
+     * @param beats The loop start in beats (quarter notes)
+     */
+    public void setLoopStartBeatsValue (final double beats)
     {
-        return seconds * this.getTempo () / 60.0;
+        this.loopStartBeats = beats;
+    }
+
+
+    /**
+     * Set the loop end value.
+     *
+     * @param beats The loop end in beats (quarter notes)
+     */
+    public void setLoopEndBeatsValue (final double beats)
+    {
+        this.loopEndBeats = beats;
     }
 
 
@@ -722,19 +750,14 @@ public class TransportImpl extends BaseImpl implements ITransport
     }
 
 
-    /**
-     * Set the arranger loop start.
-     *
-     * @param time The loop start to set
-     */
-    public void setLoopStart (final double time)
+    private void setLoopStart (final double beats, final boolean snap)
     {
         synchronized (UPDATE_LOCK)
         {
             if (this.isAutomationRecActive ())
                 this.sender.delayUpdates (Processor.TRANSPORT);
-            this.loopStart = time;
-            this.sender.processDoubleArg (Processor.TIME, "loop/start", this.loopStart);
+            this.loopStartBeats = beats;
+            this.sender.processDoubleArg (Processor.TIME, snap ? "loop/start" : "loop/start/nosnap", beats);
         }
     }
 
@@ -743,8 +766,8 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public void changeLoopStart (final boolean increase, final boolean slow)
     {
-        final double frac = this.beatsToSeconds (slow ? TransportConstants.INC_FRACTION_TIME_SLOW : TransportConstants.INC_FRACTION_TIME);
-        this.setLoopStart (increase ? this.loopStart + frac : Math.max (this.loopStart - frac, 0.0));
+        final double frac = slow ? TransportConstants.INC_FRACTION_TIME_SLOW : TransportConstants.INC_FRACTION_TIME;
+        this.setLoopStart (increase ? this.loopStartBeats + frac : Math.max (this.loopStartBeats - frac, 0.0), !slow);
     }
 
 
@@ -816,19 +839,14 @@ public class TransportImpl extends BaseImpl implements ITransport
     }
 
 
-    /**
-     * Set the arranger loop length.
-     *
-     * @param time The loop length to set
-     */
-    public void setLoopLength (final double time)
+    private void setLoopEnd (final double beats, final boolean snap)
     {
         synchronized (UPDATE_LOCK)
         {
             if (this.isAutomationRecActive ())
                 this.sender.delayUpdates (Processor.TRANSPORT);
-            this.loopLength = time;
-            this.sender.processDoubleArg (Processor.TIME, "loop/length", this.loopLength);
+            this.loopEndBeats = beats;
+            this.sender.processDoubleArg (Processor.TIME, snap ? "loop/length" : "loop/length/nosnap", beats);
         }
     }
 
@@ -837,8 +855,8 @@ public class TransportImpl extends BaseImpl implements ITransport
     @Override
     public void changeLoopLength (final boolean increase, final boolean slow)
     {
-        final double frac = this.beatsToSeconds (slow ? TransportConstants.INC_FRACTION_TIME_SLOW : TransportConstants.INC_FRACTION_TIME);
-        this.setLoopLength (increase ? this.loopLength + frac : Math.max (this.loopLength - frac, 0.0));
+        final double frac = slow ? TransportConstants.INC_FRACTION_TIME_SLOW : TransportConstants.INC_FRACTION_TIME;
+        this.setLoopEnd (increase ? this.loopEndBeats + frac : Math.max (this.loopEndBeats - frac, this.loopStartBeats), !slow);
     }
 
 
@@ -905,6 +923,17 @@ public class TransportImpl extends BaseImpl implements ITransport
     public boolean isPunchOutEnabled ()
     {
         return this.punchMode == PUNCH_ITEMS;
+    }
+
+
+    /**
+     * Set the punch mode state.
+     *
+     * @param punchMode 0 = off, 1 = selected items, 2 = time selection
+     */
+    public void setPunchModeState (final int punchMode)
+    {
+        this.punchMode = punchMode;
     }
 
 

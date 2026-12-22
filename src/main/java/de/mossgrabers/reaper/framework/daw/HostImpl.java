@@ -58,6 +58,8 @@ public class HostImpl implements IHost
         CAPABILITIES.add (Capability.NOTE_REPEAT_USE_PRESSURE_TO_VELOCITY);
         CAPABILITIES.add (Capability.NOTE_REPEAT_MODE);
         CAPABILITIES.add (Capability.HAS_PINNING);
+        CAPABILITIES.add (Capability.HAS_SLOT_CHAINS);
+        CAPABILITIES.add (Capability.QUANTIZE_AMOUNT);
     }
 
     private final WindowManager                    windowManager;

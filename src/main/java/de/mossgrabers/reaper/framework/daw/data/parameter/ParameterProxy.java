@@ -308,6 +308,15 @@ public class ParameterProxy implements IParameterEx
 
     /** {@inheritDoc} */
     @Override
+    public void setInternalModulatedValue (final double modulatedValue)
+    {
+        if (this.getParam () instanceof final IParameterEx paramEx)
+            paramEx.setInternalModulatedValue (modulatedValue);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
     public void setInternalNumberOfSteps (final int numberOfSteps)
     {
         if (this.getParam () instanceof final IParameterEx paramEx)

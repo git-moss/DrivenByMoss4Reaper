@@ -91,6 +91,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -105,6 +106,9 @@ public class ControllerInstanceManager
     private static final String                               CONTROLLER_INSTANCE_TAG = "CONTROLLER_INSTANCE";
     private static final Map<IControllerDefinition, Class<?>> DEF_TO_CLASS            = new HashMap<> ();
     private static final Map<String, Class<?>>                NAME_TO_CLASS           = new HashMap<> ();
+
+    /** Is not part of the release, see the folder communicationtest. */
+    private static final String                               COMMUNICATION_TEST      = "de.mossgrabers.reaper.controller.utilities.communicationtest.CommunicationTestInstance";
 
     static
     {
@@ -532,6 +536,8 @@ public class ControllerInstanceManager
                 this.instantiateController (controllerClass);
         }
 
+        this.loadCommunicationTest ();
+
         if (foundDuplicate != null)
         {
             this.logModel.error ("Found duplicate controller class in configuration file: " + foundDuplicate + ". Fixing and resaving the file.", null);
@@ -563,6 +569,10 @@ public class ControllerInstanceManager
         for (final IControllerInstance inst: this.instances)
         {
             final String clazz = inst.getClass ().getName ();
+            // Is only loaded if it is installed and enabled
+            if (COMMUNICATION_TEST.equals (clazz))
+                continue;
+
             // Just to be sure...
             if (!classNames.contains (clazz))
             {
@@ -570,6 +580,28 @@ public class ControllerInstanceManager
                 classNames.add (clazz);
                 counter++;
             }
+        }
+    }
+
+
+    /**
+     * Load the communication test if it is installed and enabled. It is only used during development.
+     */
+    private void loadCommunicationTest ()
+    {
+        try
+        {
+            final Class<?> clazz = Class.forName (COMMUNICATION_TEST);
+            if (clazz.getMethod ("getExchangeFolder", IniFiles.class).invoke (null, this.iniFiles) instanceof final Optional<?> folder && folder.isPresent ())
+                this.instantiateController (clazz);
+        }
+        catch (final ClassNotFoundException ex)
+        {
+            // Not installed
+        }
+        catch (final ReflectiveOperationException | LinkageError ex)
+        {
+            this.logModel.error ("Could not load the communication test.", ex);
         }
     }
 

@@ -32,6 +32,14 @@ public interface IParameterEx extends IParameter
 
 
     /**
+     * Set the modulated value.
+     *
+     * @param modulatedValue The value normalized to 0..1, -1 if the parameter is not modulated
+     */
+    void setInternalModulatedValue (double modulatedValue);
+
+
+    /**
      * Set the value as text.
      *
      * @param valueStr The text
