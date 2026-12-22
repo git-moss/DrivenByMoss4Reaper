@@ -51,7 +51,7 @@ public class OxiOneDrumXoXView extends AbstractDrumXoXView<OxiOneControlSurface,
 
     private final OxiOnePadGrid   padGrid;
     private final int             numRows;
-    private int                   transposeCounter = 0;
+    private int                   transposeCounter  = 0;
 
 
     /**

@@ -585,7 +585,8 @@ public class ControllerInstanceManager
 
 
     /**
-     * Load the communication test if it is installed and enabled. It is only used during development.
+     * Load the communication test if it is installed and enabled. It is only used during
+     * development.
      */
     private void loadCommunicationTest ()
     {

@@ -248,7 +248,8 @@ public abstract class AbstractDrumView<S extends IControlSurface<C>, C extends C
     {
         final int playedPad = this.playColumns * y + x;
 
-        // Do not change the selection on release since another pad might have been pressed meanwhile
+        // Do not change the selection on release since another pad might have been pressed
+        // meanwhile
         if (velocity > 0)
             this.setSelectedPad (playedPad, velocity);
 

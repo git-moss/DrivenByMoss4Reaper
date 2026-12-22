@@ -463,8 +463,8 @@ public class StringUtils
 
 
     /**
-     * Format the given time as hours.minutes.seconds / hours.minutes.seconds.millis. Padded to 2 / 3
-     * digits.
+     * Format the given time as hours.minutes.seconds / hours.minutes.seconds.millis. Padded to 2 /
+     * 3 digits.
      *
      * @param tempo The tempo
      * @param beats The beats to format as time

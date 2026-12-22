@@ -157,8 +157,8 @@ public class SpecificDeviceImpl extends DeviceImpl implements ISpecificDevice
     /**
      * Set the name of the selected preset.
      *
-     * @param presetName The name, might be null or empty if no preset is selected. Is the full path for
-     *            factory presets of VST3 plugins.
+     * @param presetName The name, might be null or empty if no preset is selected. Is the full path
+     *            for factory presets of VST3 plugins.
      */
     public void setPresetName (final String presetName)
     {

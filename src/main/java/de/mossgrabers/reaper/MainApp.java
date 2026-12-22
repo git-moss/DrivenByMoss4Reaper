@@ -91,7 +91,7 @@ public abstract class MainApp implements BackendExchange, AppCallback, WindowMan
      * @param majorVersion The major application version
      * @param minorVersion The minor application version
      */
-    public MainApp (final String iniPath, final int majorVersion, final int minorVersion)
+    protected MainApp (final String iniPath, final int majorVersion, final int minorVersion)
     {
         this.iniPath = iniPath;
 
@@ -474,21 +474,6 @@ public abstract class MainApp implements BackendExchange, AppCallback, WindowMan
      * @param enable True to enable processor updates, false to disable
      */
     public abstract void enableUpdates (String processor, boolean enable);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void processMidiArg (final int deviceID, final int status, final int data1, final int data2);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract Map<Integer, String> getMidiInputs ();
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract Map<Integer, String> getMidiOutputs ();
 
 
     /** {@inheritDoc} */
@@ -1024,44 +1009,4 @@ public abstract class MainApp implements BackendExchange, AppCallback, WindowMan
     {
         return this.isAudioClosed;
     }
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract boolean openMidiInput (final int deviceID);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract boolean openMidiOutput (final int deviceID);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void closeMidiInput (final int deviceID);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void closeMidiOutput (final int deviceID);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void sendMidiData (final int deviceID, final byte [] data);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void setNoteInputFilters (final int deviceID, final int noteInputIndex, String [] backendFilters);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void setNoteInputKeyTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
-
-
-    /** {@inheritDoc} */
-    @Override
-    public abstract void setNoteInputVelocityTranslationTable (final int deviceID, final int noteInputIndex, final int [] table);
 }

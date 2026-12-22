@@ -36,7 +36,7 @@ public class MidiAccessImpl implements IMidiAccess
     private final IHost                                                 host;
     private final MidiConnection []                                     midiConnections;
     private final MidiDevice []                                         inputs;
-    private final MidiDevice []                                        outputs;
+    private final MidiDevice []                                         outputs;
 
 
     /**

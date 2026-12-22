@@ -19,6 +19,8 @@ import de.mossgrabers.reaper.framework.daw.data.parameter.ParameterImpl;
  */
 public class SendImpl extends ParameterImpl implements ISend
 {
+    private static final String TAG_SEND    = "/send/";
+
     private static final Object UPDATE_LOCK = new Object ();
 
     private final IChannel      channel;
@@ -55,7 +57,7 @@ public class SendImpl extends ParameterImpl implements ISend
     @Override
     public void toggleEnabled ()
     {
-        final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append ("/send/").append (this.getPosition ()).append ("/active");
+        final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append (TAG_SEND).append (this.getPosition ()).append ("/active");
         this.sender.processDoubleArg (Processor.TRACK, command.toString (), this.value);
     }
 
@@ -93,7 +95,7 @@ public class SendImpl extends ParameterImpl implements ISend
         // There is no edit to finish if the knob was only touched but not moved
         if (!isBeingTouched && this.isEdited)
         {
-            final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append ("/send/").append (this.getPosition ()).append ("/touch");
+            final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append (TAG_SEND).append (this.getPosition ()).append ("/touch");
             this.sender.processBooleanArg (Processor.TRACK, command.toString (), false);
         }
         this.isEdited = false;
@@ -105,7 +107,7 @@ public class SendImpl extends ParameterImpl implements ISend
     protected void sendValue ()
     {
         this.isEdited = true;
-        final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append ("/send/").append (this.getPosition ()).append ("/volume");
+        final StringBuilder command = new StringBuilder ().append (this.channel.getPosition ()).append (TAG_SEND).append (this.getPosition ()).append ("/volume");
         this.sender.processDoubleArg (Processor.TRACK, command.toString (), this.value);
     }
 
