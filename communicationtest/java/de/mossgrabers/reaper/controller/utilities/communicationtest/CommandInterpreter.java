@@ -17,9 +17,10 @@ import java.util.regex.Pattern;
 
 
 /**
- * Executes a chain of method calls, e.g. 'model.getTrackBank().getItem(1).setName("Test")'. Supported
- * arguments are numbers, true, false, null, strings in double quotes, the names of enumeration constants and
- * note positions as 'pos(channel,step,note)'. Optional results are unwrapped.
+ * Executes a chain of method calls, e.g. 'model.getTrackBank().getItem(1).setName("Test")'.
+ * Supported arguments are numbers, true, false, null, strings in double quotes, the names of
+ * enumeration constants and note positions as 'pos(channel,step,note)'. Optional results are
+ * unwrapped.
  *
  * @author Jürgen Moßgraber
  */
@@ -29,13 +30,15 @@ public class CommandInterpreter
 
     private final Map<String, Object> roots;
 
-
-    /** The name of an enumeration constant. */
+    /**
+     * The name of an enumeration constant.
+     * 
+     * @param name The name of the constant
+     */
     private record Constant (String name)
     {
         // Intentionally empty
     }
-
 
     /**
      * Constructor.
