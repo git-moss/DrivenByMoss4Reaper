@@ -42,8 +42,8 @@ public class MasterTrackImpl extends TrackImpl implements IMasterTrack
     {
         super (dataSetup, trackBank, 0, 1, numSends, 0, numParams, new MasterVolumeParameterImpl (dataSetup, 0.716), new MasterPanningParameterImpl (dataSetup, 0.5));
 
-        // The first FX parameter of the master track
-        this.crossfaderParameter = new DeviceParameterImpl (dataSetup, Processor.MASTER, 0, 0);
+        // The first FX parameter of the master track, a reset moves it to the middle
+        this.crossfaderParameter = new DeviceParameterImpl (dataSetup, Processor.MASTER, 0, 0.5);
 
         // Master channel does always exist
         this.setExists (true);

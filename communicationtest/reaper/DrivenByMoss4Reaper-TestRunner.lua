@@ -263,17 +263,38 @@ end
 --------------------------------------------------------------------------------
 -- Main loop
 
--- Remove messages of a previous run, otherwise they would be executed now
-local function removeOldMessages()
-    reaper.EnumerateFiles(exchange, -1)
-    local names, index = {}, 0
+local function removeFiles(path, pattern, keep)
+    reaper.EnumerateFiles(path, -1)
+    local files, index = {}, 0
     while true do
-        local name = reaper.EnumerateFiles(exchange, index)
+        local name = reaper.EnumerateFiles(path, index)
         if not name then break end
-        if name:find("^request%-") or name:find("^response%-") then table.insert(names, name) end
+        local file = path .. SEP .. name
+        if name:find(pattern) and not (keep and keep[file]) then table.insert(files, file) end
         index = index + 1
     end
-    for _, name in ipairs(names) do os.remove(exchange .. SEP .. name) end
+    for _, file in ipairs(files) do os.remove(file) end
+end
+
+
+-- Remove messages of a previous run, otherwise they would be executed now
+local function removeOldMessages()
+    removeFiles(exchange, "^request%-")
+    removeFiles(exchange, "^response%-")
+end
+
+
+-- Remove the copies of the test project of previous runs, except if they are still open
+local function removeOldProjects()
+    local openProjects, index = {}, 0
+    while true do
+        local project, file = reaper.EnumProjects(index)
+        if not project then break end
+        openProjects[file] = true
+        index = index + 1
+    end
+    removeFiles(work, "^Test%-%d+%-%d+%.RPP$", openProjects)
+    removeFiles(work .. SEP .. "Backups", "^Test%-%d+%-%d+%-.*%.rpp%-bak$")
 end
 
 
@@ -370,6 +391,7 @@ end
 reaper.RecursiveCreateDirectory(exchange, 0)
 reaper.RecursiveCreateDirectory(work, 0)
 removeOldMessages()
+removeOldProjects()
 if readFile(markerFile) ~= exchange then
     writeFile(markerFile, exchange)
     reaper.MB("The test controller is now enabled. Please restart Reaper and start this script again.", "DrivenByMoss4Reaper test runner", 0)

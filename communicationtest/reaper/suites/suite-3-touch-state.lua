@@ -220,6 +220,8 @@ test("S2 crossfader", function()
     reaper.SetTrackAutomationMode(master, 2)
     local _, fx, parm = reaper.GetTCPFXParm(0, master, 0)
     checkTouch("Crossfader", reaper.GetFXEnvelope(master, fx, parm, true), "model.getTransport().getCrossfadeParameter()")
+    java("model.getTransport().getCrossfadeParameter().resetValue()") wait(0.7)
+    equal(java("model.getTransport().getCrossfade()") / 1023, 0.5, "Value after reset", 0.01)
 end)
 
 test("S11", function()
