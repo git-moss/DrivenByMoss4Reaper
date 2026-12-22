@@ -250,12 +250,13 @@ test("S11", function()
     set("lfo.active", 1) set("lfo.speed", 2) set("lfo.strength", 0.2) set("lfo.dir", 1) set("lfo.free", 1) set("mod.active", 1) set("mod.baseline", 0.4) wait(1)
     value, low, high = sample()
     equal(value, 0.6, "Modulated, value", 0.01)
-    check(low > 0.59 and high < 0.76 and high - low > 0.05, "Modulated value has the wrong range")
+    -- The strength of the LFO is added to the normalized value
+    check(low > 0.59 and high < 0.81 and high - low > 0.05, "Modulated value has the wrong range")
 
     java(DEVICE .. ".getParameterBank().getItem(1).setNormalizedValue(0.3)") wait(0.7)
     value, low, high = sample()
     equal(value, 0.3, "Changed, value", 0.01)
-    check(low > 0.29 and high < 0.6 and high - low > 0.05, "Modulated value has the wrong range after the change")
+    check(low > 0.29 and high < 0.51 and high - low > 0.05, "Modulated value has the wrong range after the change")
 
     set("lfo.active", 0) set("mod.active", 0) wait(1)
     value, low, high = sample()
